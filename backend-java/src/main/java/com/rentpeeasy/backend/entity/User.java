@@ -47,9 +47,11 @@ public class User implements UserDetails {
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Builder.Default
     private Role role = Role.USER;
     
     @Column(nullable = false)
+    @Builder.Default
     private Boolean enabled = true;
     
     @CreatedDate

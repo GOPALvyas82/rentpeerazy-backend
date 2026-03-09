@@ -48,6 +48,7 @@ public class Property {
     private BigDecimal price;
     
     @Column(name = "price_unit")
+    @Builder.Default
     private String priceUnit = "month";
     
     private Integer beds;
@@ -58,19 +59,23 @@ public class Property {
     private Integer squareFeet;
     
     @Column(name = "is_featured")
+    @Builder.Default
     private Boolean isFeatured = false;
     
     @Column(name = "is_verified")
+    @Builder.Default
     private Boolean isVerified = false;
     
     @ElementCollection
     @CollectionTable(name = "property_images", joinColumns = @JoinColumn(name = "property_id"))
     @Column(name = "image_url")
+    @Builder.Default
     private List<String> images = new ArrayList<>();
     
     @ElementCollection
     @CollectionTable(name = "property_amenities", joinColumns = @JoinColumn(name = "property_id"))
     @Column(name = "amenity")
+    @Builder.Default
     private List<String> amenities = new ArrayList<>();
     
     @ManyToOne(fetch = FetchType.LAZY)
@@ -80,7 +85,8 @@ public class Property {
     @Column(name = "contact_number")
     private String contactNumber;
     
-    @Column(nullable = false)
+    @Column(nullable = false")
+    @Builder.Default
     private String status = "AVAILABLE";
     
     @CreatedDate
