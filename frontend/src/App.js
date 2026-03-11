@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation, useParams } from 'react-router-dom';
 import './App.css';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8001';
@@ -168,18 +168,34 @@ function PropertyCard({ property }) {
 function PropertiesPage() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const location = useLocation();
 
   useEffect(() => {
     fetchProperties();
-  }, []);
+  }, [location.search]);
 
   const fetchProperties = async () => {
+    setLoading(true);
+    setError('');
+
     try {
-      const response = await fetch(`${API_URL}/api/properties`);
+      const queryParams = new URLSearchParams(location.search);
+      const city = queryParams.get('city')?.trim();
+      const endpoint = city
+        ? `${API_URL}/api/properties?city=${encodeURIComponent(city)}`
+        : `${API_URL}/api/properties`;
+
+      const response = await fetch(endpoint);
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch properties');
+      }
+
       const data = await response.json();
       setProperties(data);
     } catch (error) {
-      console.error('Error:', error);
+      setError(error.message);
     } finally {
       setLoading(false);
     }
@@ -201,6 +217,10 @@ function PropertiesPage() {
           <div className="text-center py-12">
             <div className="text-gray-500">Loading properties...</div>
           </div>
+        ) : error ? (
+          <div className="text-center py-12">
+            <p className="text-red-500 text-lg">{error}</p>
+          </div>
         ) : properties.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-gray-500 text-lg">No properties found</p>
@@ -213,6 +233,77 @@ function PropertiesPage() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function PropertyDetailsPage() {
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const { id } = useParams();
+
+  useEffect(() => {
+    const fetchProperty = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/properties/${id}`);
+        if (!response.ok) {
+          throw new Error('Property not found');
+        }
+
+        const data = await response.json();
+        setProperty(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProperty();
+  }, [id]);
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white shadow-sm">
+        <nav className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+          <Link to="/" className="text-2xl font-bold text-blue-600">RentPEasy</Link>
+          <Link to="/properties" className="text-gray-700 hover:text-blue-600">← Back to Properties</Link>
+        </nav>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-4 py-8">
+        {loading ? (
+          <p className="text-gray-500">Loading property details...</p>
+        ) : error ? (
+          <p className="text-red-500">{error}</p>
+        ) : (
+          <div className="bg-white rounded-lg shadow-md overflow-hidden">
+            <div className="h-64 bg-gradient-to-r from-blue-500 to-blue-700 flex items-center justify-center">
+              <span className="text-white text-7xl">🏠</span>
+            </div>
+            <div className="p-6 md:p-8">
+              <h1 className="text-3xl font-bold text-gray-900">{property.title}</h1>
+              <p className="mt-2 text-gray-600">{property.locality}, {property.city}</p>
+              <p className="mt-4 text-3xl text-blue-600 font-bold">₹{property.price.toLocaleString()}/month</p>
+
+              <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div className="bg-gray-100 rounded p-3">Type: <strong>{property.type}</strong></div>
+                <div className="bg-gray-100 rounded p-3">Beds: <strong>{property.beds || 'N/A'}</strong></div>
+                <div className="bg-gray-100 rounded p-3">Baths: <strong>{property.baths || 'N/A'}</strong></div>
+                <div className="bg-gray-100 rounded p-3">Area: <strong>{property.squareFeet || 'N/A'} sqft</strong></div>
+              </div>
+
+              {property.description && (
+                <section className="mt-6">
+                  <h2 className="text-xl font-semibold">Description</h2>
+                  <p className="mt-2 text-gray-700">{property.description}</p>
+                </section>
+              )}
+            </div>
+          </div>
+        )}
+      </main>
     </div>
   );
 }
@@ -422,6 +513,7 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/properties" element={<PropertiesPage />} />
+        <Route path="/property/:id" element={<PropertyDetailsPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
       </Routes>
