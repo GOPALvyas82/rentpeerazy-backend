@@ -85,7 +85,7 @@ public class Property {
     @Column(name = "contact_number")
     private String contactNumber;
     
-    @Column(nullable = false")
+    @Column(nullable = false)
     @Builder.Default
     private String status = "AVAILABLE";
     
