@@ -53,7 +53,7 @@ A full-stack property rental platform built with **Java Spring Boot**, **Postgre
 
 - Java 17 or higher
 - Gradle 8.7+ (included as Gradle Wrapper)
-- Node.js 18+ & npm
+- Node.js 18+ & Yarn
 - Docker & Docker Compose
 - PostgreSQL 16 (if running locally)
 
@@ -114,7 +114,7 @@ Backend will run on http://localhost:8001
 1. **Install dependencies**
 ```bash
 cd frontend
-npm install
+yarn install
 ```
 
 2. **Update .env file**
@@ -124,7 +124,7 @@ REACT_APP_BACKEND_URL=http://localhost:8001
 
 3. **Run frontend**
 ```bash
-npm start
+yarn start
 ```
 
 Frontend will run on http://localhost:3000

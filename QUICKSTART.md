@@ -67,13 +67,13 @@ Backend will start on http://localhost:8001
 cd frontend
 
 # Install dependencies
-npm install
+yarn install
 
 # Create .env file
 echo "REACT_APP_BACKEND_URL=http://localhost:8001" > .env
 
 # Start development server
-npm start
+yarn start
 ```
 
 Frontend will start on http://localhost:3000
