@@ -25,25 +25,14 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        boolean usersEmpty = userRepository.count() == 0;
-        boolean propertiesEmpty = propertyRepository.count() == 0;
-
-        if (!usersEmpty && !propertiesEmpty) {
-            log.info("Database already contains users and properties. Skipping seeding.");
-            return;
-        }
-
-        log.info("Seeding database with sample data (usersEmpty={}, propertiesEmpty={})", usersEmpty, propertiesEmpty);
-
-        if (usersEmpty) {
+        if (userRepository.count() == 0) {
+            log.info("Seeding database with sample data...");
             seedUsers();
-        }
-
-        if (propertiesEmpty) {
             seedProperties();
+            log.info("Database seeding completed!");
+        } else {
+            log.info("Database already contains data. Skipping seeding.");
         }
-
-        log.info("Database seeding completed!");
     }
 
     private void seedUsers() {
