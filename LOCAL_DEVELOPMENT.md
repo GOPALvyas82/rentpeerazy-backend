@@ -41,10 +41,10 @@ This guide shows you how to run RentPEasy **locally without Docker** for much fa
    # Windows: Start from Services
    ```
 
-3. **Node.js 18+ & Yarn** (for frontend)
+3. **Node.js 18+ & npm** (for frontend)
    ```bash
    node --version
-   yarn --version
+   npm --version
    ```
 
 ---
@@ -99,10 +99,10 @@ cd /app/backend-java
 cd /app/frontend
 
 # Install dependencies
-yarn install
+npm install
 
 # Run frontend
-yarn start
+npm start
 ```
 
 ---
@@ -134,7 +134,7 @@ Any changes to Java files will auto-reload in ~2-3 seconds.
 ### Frontend Hot Reload
 React automatically hot reloads when you run:
 ```bash
-yarn start
+npm start
 ```
 
 ---
