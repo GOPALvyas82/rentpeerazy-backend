@@ -76,8 +76,11 @@ public class JwtUtil {
                 .compact();
     }
     
-    private SecretKey getSignKey() {
+    /*private SecretKey getSignKey() {
         byte[] keyBytes = Decoders.BASE64.decode(secret);
         return Keys.hmacShaKeyFor(keyBytes);
+    }*/
+    private SecretKey getSignKey() {
+        return Keys.hmacShaKeyFor(secret.getBytes());
     }
 }

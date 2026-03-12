@@ -38,21 +38,6 @@ services:
         condition: service_healthy
     networks:
       - rentpeeasy-network
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: rentpeeasy-frontend
-    environment:
-      REACT_APP_BACKEND_URL: http://localhost:8001
-    ports:
-      - "3000:80"
-    depends_on:
-      - backend
-    networks:
-      - rentpeeasy-network
-
 volumes:
   postgres_data:
 
