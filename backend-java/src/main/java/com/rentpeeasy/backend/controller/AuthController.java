@@ -20,13 +20,10 @@ public class AuthController {
     
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-        log.info("Registration request received for username: {}", request.getUsername());
         try {
             AuthResponse response = authService.register(request);
-            log.info("Registration successful for username: {}", request.getUsername());
             return ResponseEntity.ok(response);
         } catch (Exception e) {
-            log.error("Registration failed for username: {}", request.getUsername(), e);
             throw e;
         }
     }

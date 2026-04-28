@@ -45,8 +45,8 @@ public class AuthService {
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .fullName(request.getFullName())
-                //.phoneNumber(request.getPhoneNumber())
-                .role(User.Role.USER)
+                .phoneNumber(request.getPhoneNumber())
+                .role(User.Role.valueOf(request.getRole().name()))
                 .enabled(true)
                 .build();
         

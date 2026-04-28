@@ -43,7 +43,7 @@ public class DataSeeder implements CommandLineRunner {
                 .password(passwordEncoder.encode("admin123"))
                 .fullName("Admin User")
                 .phoneNumber("919876543210")
-                .role(User.Role.ADMIN)
+                .role(User.Role.OWNER)
                 .enabled(true)
                 .build(),
             

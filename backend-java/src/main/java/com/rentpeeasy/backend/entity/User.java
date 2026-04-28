@@ -98,6 +98,6 @@ public class User implements UserDetails {
     }
     
     public enum Role {
-        USER, OWNER, ADMIN
+        USER, OWNER, TENANT
     }
 }
