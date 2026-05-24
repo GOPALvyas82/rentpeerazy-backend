@@ -18,6 +18,7 @@ public class UserDto {
     private String email;
     private String fullName;
     private String phoneNumber;
+    private String avatarUrl;   // added
     private String role;
     private LocalDateTime createdAt;
 }

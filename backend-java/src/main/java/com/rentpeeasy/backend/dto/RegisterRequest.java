@@ -36,9 +36,6 @@ public class RegisterRequest {
     private Role role;
 
     public enum Role {
-        USER,
-        TENANT,
-        OWNER
+        USER, TENANT, OWNER, ADMIN   // ADMIN added
     }
-
 }

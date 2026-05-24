@@ -10,7 +10,6 @@ import com.rentpeeasy.backend.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,24 +21,21 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class AuthService {
-    
+
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
     private final UserDetailsService userDetailsService;
-    
+
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByUsername(request.getUsername())) {
+        if (userRepository.existsByUsername(request.getUsername()))
             throw new IllegalArgumentException("Username already exists");
-        }
-        
-        if (userRepository.existsByEmail(request.getEmail())) {
+        if (userRepository.existsByEmail(request.getEmail()))
             throw new IllegalArgumentException("Email already exists");
-        }
-        
+
         User user = User.builder()
                 .username(request.getUsername())
                 .email(request.getEmail())
@@ -49,96 +45,86 @@ public class AuthService {
                 .role(User.Role.valueOf(request.getRole().name()))
                 .enabled(true)
                 .build();
-        
+
         user = userRepository.save(user);
-        
-        String accessToken = jwtUtil.generateAccessToken(user);
-        String refreshToken = createRefreshToken(user);
-        
-        return AuthResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
-                .tokenType("Bearer")
-                .user(mapToUserDto(user))
-                .build();
+        return buildAuthResponse(user, createRefreshToken(user));
     }
-    
+
     @Transactional
     public AuthResponse login(LoginRequest request) {
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getUsername(),
-                        request.getPassword()
-                )
-        );
-        
+                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
+
         User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        
-        String accessToken = jwtUtil.generateAccessToken(user);
-        
-        // Delete old refresh token if exists
-        refreshTokenRepository.findByUser(user)
-                .ifPresent(refreshTokenRepository::delete);
-        
-        String refreshToken = createRefreshToken(user);
-        
-        return AuthResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
-                .tokenType("Bearer")
-                .user(mapToUserDto(user))
-                .build();
+
+        refreshTokenRepository.findByUser(user).ifPresent(refreshTokenRepository::delete);
+        return buildAuthResponse(user, createRefreshToken(user));
     }
-    
+
     @Transactional
     public AuthResponse refreshToken(RefreshTokenRequest request) {
-        RefreshToken refreshToken = refreshTokenRepository.findByToken(request.getRefreshToken())
+        RefreshToken rt = refreshTokenRepository.findByToken(request.getRefreshToken())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid refresh token"));
-        
-        if (refreshToken.isExpired()) {
-            refreshTokenRepository.delete(refreshToken);
+
+        if (rt.isExpired()) {
+            refreshTokenRepository.delete(rt);
             throw new IllegalArgumentException("Refresh token expired");
         }
-        
-        User user = refreshToken.getUser();
-        String newAccessToken = jwtUtil.generateAccessToken(user);
-        
+
         return AuthResponse.builder()
-                .accessToken(newAccessToken)
-                .refreshToken(refreshToken.getToken())
+                .accessToken(jwtUtil.generateAccessToken(rt.getUser()))
+                .refreshToken(rt.getToken())
                 .tokenType("Bearer")
-                .user(mapToUserDto(user))
+                .user(mapToUserDto(rt.getUser()))
                 .build();
     }
-    
+
     @Transactional
     public void logout(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        
-        refreshTokenRepository.findByUser(user)
-                .ifPresent(refreshTokenRepository::delete);
+        refreshTokenRepository.findByUser(user).ifPresent(refreshTokenRepository::delete);
     }
-    
+
+    @Transactional
+    public UserDto updateProfile(String username, UpdateProfileRequest req) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (req.getFullName()    != null) user.setFullName(req.getFullName());
+        if (req.getPhoneNumber() != null) user.setPhoneNumber(req.getPhoneNumber());
+        if (req.getAvatarUrl()   != null) user.setAvatarUrl(req.getAvatarUrl());
+        return mapToUserDto(userRepository.save(user));
+    }
+
+    // ── helpers ───────────────────────────────────────────────────────────
+
+    private AuthResponse buildAuthResponse(User user, String refreshToken) {
+        return AuthResponse.builder()
+                .accessToken(jwtUtil.generateAccessToken(user))
+                .refreshToken(refreshToken)
+                .tokenType("Bearer")
+                .user(mapToUserDto(user))
+                .build();
+    }
+
     private String createRefreshToken(User user) {
-        RefreshToken refreshToken = RefreshToken.builder()
+        RefreshToken rt = RefreshToken.builder()
                 .token(UUID.randomUUID().toString())
                 .user(user)
-                .expiryDate(Instant.now().plusMillis(86400000)) // 24 hours
+                .expiryDate(Instant.now().plusMillis(86_400_000))
                 .build();
-        
-        refreshToken = refreshTokenRepository.save(refreshToken);
-        return refreshToken.getToken();
+        return refreshTokenRepository.save(rt).getToken();
     }
-    
-    private UserDto mapToUserDto(User user) {
+
+    public UserDto mapToUserDto(User user) {
         return UserDto.builder()
                 .id(user.getId())
                 .username(user.getUsername())
                 .email(user.getEmail())
                 .fullName(user.getFullName())
                 .phoneNumber(user.getPhoneNumber())
+                .avatarUrl(user.getAvatarUrl())
                 .role(user.getRole().name())
                 .createdAt(user.getCreatedAt())
                 .build();
