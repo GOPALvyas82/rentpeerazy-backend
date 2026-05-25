@@ -66,6 +66,26 @@ public class PropertyService {
             type = null;
         }
 
+        if (type != null && type.equalsIgnoreCase("APARTMENT")) {
+            q = "APARTMENT";
+            type = null;
+        }
+
+        if (type != null && type.equalsIgnoreCase("VILLA")) {
+            q = "VILLA";
+            type = null;
+        }
+
+        if (type != null && type.equalsIgnoreCase("COMMERCIAL")) {
+            q = "COMMERCIAL";
+            type = null;
+        }
+
+        if (type != null && type.equalsIgnoreCase("ROOM")) {
+            q = "ROOM";
+            type = null;
+        }
+
         // existing keyword search
         if (q != null && !q.isBlank()) {
             return propertyRepository.fullTextSearch(q.trim())
