@@ -18,34 +18,55 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class PropertyService {
 
+    private static final Set<String> SEARCHABLE_TYPES = Set.of(
+            "PG",
+            "FLAT",
+            "APARTMENT",
+            "VILLA",
+            "COMMERCIAL",
+            "ROOM"
+    );
+
     private final PropertyRepository propertyRepository;
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
 
+    // ─────────────────────────────────────────────────────────────
+    // Public APIs
+    // ─────────────────────────────────────────────────────────────
+
     public List<PropertyDto> getAllProperties() {
-        return propertyRepository.findAll().stream()
+        return propertyRepository.findAll()
+                .stream()
                 .map(this::mapToDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public PropertyDto getPropertyById(UUID id) {
-        return mapToDto(propertyRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Property not found: " + id)));
+        Property property = propertyRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Property not found: " + id
+                        )
+                );
+
+        return mapToDto(property);
     }
 
     public List<PropertyDto> getFeaturedProperties() {
-        return propertyRepository.findByIsFeaturedTrue().stream()
+        return propertyRepository.findByIsFeaturedTrue()
+                .stream()
                 .map(this::mapToDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public List<PropertyDto> searchProperties(
@@ -56,52 +77,24 @@ public class PropertyService {
             String q
     ) {
 
-        // support frontend sending type=PG
-        if (type != null && type.equalsIgnoreCase("PG")) {
-            q = "PG";
-            type = null;
-        }
-        if (type != null && type.equalsIgnoreCase("FLAT")) {
-            q = "FLAT";
-            type = null;
+        if (type != null) {
+            String normalizedType = type.trim().toUpperCase();
+
+            if (SEARCHABLE_TYPES.contains(normalizedType)) {
+                q = normalizedType;
+                type = null;
+            }
         }
 
-        if (type != null && type.equalsIgnoreCase("APARTMENT")) {
-            q = "APARTMENT";
-            type = null;
-        }
-
-        if (type != null && type.equalsIgnoreCase("VILLA")) {
-            q = "VILLA";
-            type = null;
-        }
-
-        if (type != null && type.equalsIgnoreCase("COMMERCIAL")) {
-            q = "COMMERCIAL";
-            type = null;
-        }
-
-        if (type != null && type.equalsIgnoreCase("ROOM")) {
-            q = "ROOM";
-            type = null;
-        }
-
-        // existing keyword search
+        // Full-text keyword search
         if (q != null && !q.isBlank()) {
             return propertyRepository.fullTextSearch(q.trim())
                     .stream()
                     .map(this::mapToDto)
-                    .collect(Collectors.toList());
+                    .toList();
         }
 
-        Property.PropertyType propertyType = null;
-
-        if (type != null && !type.isBlank()) {
-            try {
-                propertyType = Property.PropertyType.valueOf(type.toUpperCase());
-            } catch (IllegalArgumentException ignored) {
-            }
-        }
+        Property.PropertyType propertyType = parsePropertyType(type);
 
         return propertyRepository.searchProperties(
                         cityOrLocality,
@@ -111,19 +104,35 @@ public class PropertyService {
                 )
                 .stream()
                 .map(this::mapToDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public List<PropertyDto> getOwnerProperties(String username) {
-        return propertyRepository.findByOwnerUsername(username).stream()
-                .map(this::mapToDto).collect(Collectors.toList());
+        return propertyRepository.findByOwnerUsername(username)
+                .stream()
+                .map(this::mapToDto)
+                .toList();
     }
 
     public OwnerStatsDto getOwnerStats(String username) {
-        long total  = propertyRepository.countByOwnerUsername(username);
-        long active = propertyRepository.countByOwnerUsernameAndStatus(username, "AVAILABLE");
-        long rented = propertyRepository.countByOwnerUsernameAndStatus(username, "RENTED");
-        BigDecimal revenue = propertyRepository.sumMonthlyRevenueByOwner(username);
+
+        long total =
+                propertyRepository.countByOwnerUsername(username);
+
+        long active =
+                propertyRepository.countByOwnerUsernameAndStatus(
+                        username,
+                        "AVAILABLE"
+                );
+
+        long rented =
+                propertyRepository.countByOwnerUsernameAndStatus(
+                        username,
+                        "RENTED"
+                );
+
+        BigDecimal revenue =
+                propertyRepository.sumMonthlyRevenueByOwner(username);
 
         return OwnerStatsDto.builder()
                 .totalListings(total)
@@ -135,178 +144,330 @@ public class PropertyService {
     }
 
     @Transactional
-    public PropertyDto createProperty(PropertyRequest req, String username) {
-        User owner = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    public PropertyDto createProperty(
+            PropertyRequest req,
+            String username
+    ) {
 
-        Property p = Property.builder()
-                .title(req.getTitle())
-                .description(req.getDescription())
-                .type(req.getType())
-                .city(req.getCity())
-                .locality(req.getLocality())
-                .landmark(req.getLandmark())
-                .price(req.getPrice())
-                .priceUnit(req.getPriceUnit() != null ? req.getPriceUnit() : "month")
-                .beds(req.getBeds())
-                .baths(req.getBaths())
-                .squareFeet(req.getSquareFeet())
-                .deposit(req.getDeposit())
-                .negotiable(req.getNegotiable())
-                .furnishing(req.getFurnishing())
-                .parking(req.getParking())
-                .availableFrom(req.getAvailableFrom())
-                .preferredTenants(orEmpty(req.getPreferredTenants()))
-                .facing(req.getFacing())
-                .floor(req.getFloor())
-                .totalFloors(req.getTotalFloors())
-                .propertyAge(req.getPropertyAge())
-                .balcony(req.getBalcony())
-                .isFeatured(Boolean.TRUE.equals(req.getIsFeatured()))
-                .isVerified(false)   // only admin can verify
-                .images(orEmpty(req.getImages()))
-                .videos(orEmpty(req.getVideos()))
-                .amenities(orEmpty(req.getAmenities()))
+        User owner = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "User not found"
+                        )
+                );
+
+        Property property = Property.builder()
                 .owner(owner)
-                .contactNumber(req.getContactNumber())
-                .status(req.getStatus() != null ? req.getStatus() : "AVAILABLE")
-                .pgDetails(serialisePg(req))
+                .isVerified(false)
+                .isFeatured(Boolean.TRUE.equals(req.getIsFeatured()))
+                .status(
+                        req.getStatus() != null
+                                ? req.getStatus()
+                                : "AVAILABLE"
+                )
+                .priceUnit(
+                        req.getPriceUnit() != null
+                                ? req.getPriceUnit()
+                                : "month"
+                )
                 .build();
 
-        return mapToDto(propertyRepository.save(p));
+        applyRequest(property, req);
+
+        return mapToDto(
+                propertyRepository.save(property)
+        );
     }
 
     @Transactional
-    public PropertyDto updateProperty(UUID id, PropertyRequest req, String username) {
-        Property p = propertyRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Property not found: " + id));
+    public PropertyDto updateProperty(
+            UUID id,
+            PropertyRequest req,
+            String username
+    ) {
+
+        Property property = propertyRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Property not found: " + id
+                        )
+                );
+
+        validateOwnership(property, username);
+
+        applyRequest(property, req);
+
+        return mapToDto(
+                propertyRepository.save(property)
+        );
+    }
+
+    @Transactional
+    public PropertyDto verifyProperty(
+            UUID id,
+            boolean verified
+    ) {
+
+        Property property = propertyRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Property not found: " + id
+                        )
+                );
+
+        property.setIsVerified(verified);
+
+        return mapToDto(
+                propertyRepository.save(property)
+        );
+    }
+
+    @Transactional
+    public void deleteProperty(
+            UUID id,
+            String username
+    ) {
+
+        Property property = propertyRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Property not found: " + id
+                        )
+                );
+
+        validateOwnership(property, username);
+
+        propertyRepository.delete(property);
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // Private Helpers
+    // ─────────────────────────────────────────────────────────────
+
+    private void validateOwnership(
+            Property property,
+            String username
+    ) {
 
         User caller = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "User not found"
+                        )
+                );
 
-        if (caller.getRole() != User.Role.ADMIN &&
-                !p.getOwner().getUsername().equals(username)) {
-            throw new AccessDeniedException("You don't have permission to update this property");
+        boolean isAllowed =
+                caller.getRole() == User.Role.ADMIN
+                        || property.getOwner()
+                        .getUsername()
+                        .equals(username);
+
+        if (!isAllowed) {
+            throw new AccessDeniedException(
+                    "You don't have permission to modify this property"
+            );
+        }
+    }
+
+    private Property.PropertyType parsePropertyType(
+            String type
+    ) {
+
+        if (type == null || type.isBlank()) {
+            return null;
         }
 
-        p.setTitle(req.getTitle());
-        p.setDescription(req.getDescription());
-        p.setType(req.getType());
-        p.setCity(req.getCity());
-        p.setLocality(req.getLocality());
-        p.setLandmark(req.getLandmark());
-        p.setPrice(req.getPrice());
-        p.setPriceUnit(req.getPriceUnit());
-        p.setBeds(req.getBeds());
-        p.setBaths(req.getBaths());
-        p.setSquareFeet(req.getSquareFeet());
-        p.setDeposit(req.getDeposit());
-        p.setNegotiable(req.getNegotiable());
-        p.setFurnishing(req.getFurnishing());
-        p.setParking(req.getParking());
-        p.setAvailableFrom(req.getAvailableFrom());
-        p.setFacing(req.getFacing());
-        p.setFloor(req.getFloor());
-        p.setTotalFloors(req.getTotalFloors());
-        p.setPropertyAge(req.getPropertyAge());
-        p.setBalcony(req.getBalcony());
-        if (req.getPreferredTenants() != null) p.setPreferredTenants(req.getPreferredTenants());
-        p.setImages(orEmpty(req.getImages()));
-        p.setVideos(orEmpty(req.getVideos()));
-        p.setAmenities(orEmpty(req.getAmenities()));
-        p.setContactNumber(req.getContactNumber());
-        p.setStatus(req.getStatus());
-        p.setPgDetails(serialisePg(req));
-
-        return mapToDto(propertyRepository.save(p));
+        try {
+            return Property.PropertyType.valueOf(
+                    type.toUpperCase()
+            );
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
-    @Transactional
-    public PropertyDto verifyProperty(UUID id, boolean verified) {
-        Property p = propertyRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Property not found: " + id));
-        p.setIsVerified(verified);
-        return mapToDto(propertyRepository.save(p));
-    }
+    private void applyRequest(
+            Property property,
+            PropertyRequest req
+    ) {
 
-    @Transactional
-    public void deleteProperty(UUID id, String username) {
-        Property p = propertyRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Property not found: " + id));
+        property.setTitle(req.getTitle());
+        property.setDescription(req.getDescription());
 
-        User caller = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        property.setType(req.getType());
 
-        if (caller.getRole() != User.Role.ADMIN &&
-                !p.getOwner().getUsername().equals(username)) {
-            throw new AccessDeniedException("You don't have permission to delete this property");
+        property.setCity(req.getCity());
+        property.setLocality(req.getLocality());
+        property.setLandmark(req.getLandmark());
+
+        property.setPrice(req.getPrice());
+
+        if (req.getPriceUnit() != null) {
+            property.setPriceUnit(req.getPriceUnit());
         }
 
-        propertyRepository.delete(p);
-    }
+        property.setBeds(req.getBeds());
+        property.setBaths(req.getBaths());
 
-    // ── private helpers ───────────────────────────────────────────────────
+        property.setSquareFeet(req.getSquareFeet());
+
+        property.setDeposit(req.getDeposit());
+
+        property.setNegotiable(req.getNegotiable());
+
+        property.setFurnishing(req.getFurnishing());
+
+        property.setParking(req.getParking());
+
+        property.setAvailableFrom(req.getAvailableFrom());
+
+        property.setPreferredTenants(
+                orEmpty(req.getPreferredTenants())
+        );
+
+        property.setFacing(req.getFacing());
+
+        property.setFloor(req.getFloor());
+
+        property.setTotalFloors(req.getTotalFloors());
+
+        property.setPropertyAge(req.getPropertyAge());
+
+        property.setBalcony(req.getBalcony());
+
+        property.setImages(orEmpty(req.getImages()));
+
+        property.setVideos(orEmpty(req.getVideos()));
+
+        property.setAmenities(orEmpty(req.getAmenities()));
+
+        property.setContactNumber(req.getContactNumber());
+
+        if (req.getStatus() != null) {
+            property.setStatus(req.getStatus());
+        }
+
+        property.setPgDetails(serialisePg(req));
+    }
 
     private String serialisePg(PropertyRequest req) {
-        if (req.getPgDetails() == null) return null;
-        try { return objectMapper.writeValueAsString(req.getPgDetails()); }
-        catch (JsonProcessingException e) { return null; }
+
+        if (req.getPgDetails() == null) {
+            return null;
+        }
+
+        try {
+            return objectMapper.writeValueAsString(
+                    req.getPgDetails()
+            );
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(
+                    "Failed to serialize PG details",
+                    e
+            );
+        }
     }
 
     private List<String> orEmpty(List<String> list) {
-        return list != null ? list : new ArrayList<>();
+        return list != null ? list : List.of();
     }
 
-    private List<OwnerStatsDto.MonthRevenue> buildRevenueByMonth(BigDecimal monthly) {
-        List<OwnerStatsDto.MonthRevenue> result = new ArrayList<>();
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("MMM yyyy");
+    private List<OwnerStatsDto.MonthRevenue> buildRevenueByMonth(
+            BigDecimal monthlyRevenue
+    ) {
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("MMM yyyy");
+
         LocalDateTime now = LocalDateTime.now();
-        for (int i = 5; i >= 0; i--) {
-            result.add(new OwnerStatsDto.MonthRevenue(now.minusMonths(i).format(fmt), monthly));
-        }
-        return result;
+
+        return java.util.stream.IntStream.rangeClosed(0, 5)
+                .mapToObj(i ->
+                        new OwnerStatsDto.MonthRevenue(
+                                now.minusMonths(5L - i)
+                                        .format(formatter),
+                                monthlyRevenue
+                        )
+                )
+                .toList();
     }
 
-    public PropertyDto mapToDto(Property p) {
-        String ownerName = p.getOwner().getFullName();
-        if (ownerName == null || ownerName.isBlank()) ownerName = p.getOwner().getUsername();
+    public PropertyDto mapToDto(Property property) {
+
+        User owner = property.getOwner();
+
+        String ownerName = Optional.ofNullable(
+                        owner.getFullName()
+                )
+                .filter(name -> !name.isBlank())
+                .orElse(owner.getUsername());
 
         return PropertyDto.builder()
-                .id(p.getId())
-                .title(p.getTitle())
-                .description(p.getDescription())
-                .type(p.getType())
-                .city(p.getCity())
-                .locality(p.getLocality())
-                .landmark(p.getLandmark())
-                .price(p.getPrice())
-                .priceUnit(p.getPriceUnit())
-                .beds(p.getBeds())
-                .baths(p.getBaths())
-                .squareFeet(p.getSquareFeet())
-                .deposit(p.getDeposit())
-                .negotiable(p.getNegotiable())
-                .furnishing(p.getFurnishing())
-                .parking(p.getParking())
-                .availableFrom(p.getAvailableFrom())
-                .preferredTenants(p.getPreferredTenants())
-                .facing(p.getFacing())
-                .floor(p.getFloor())
-                .totalFloors(p.getTotalFloors())
-                .propertyAge(p.getPropertyAge())
-                .balcony(p.getBalcony())
-                .isFeatured(p.getIsFeatured())
-                .isVerified(p.getIsVerified())
-                .images(p.getImages())
-                .videos(p.getVideos())
-                .amenities(p.getAmenities())
-                .ownerId(p.getOwner().getId())
+                .id(property.getId())
+
+                .title(property.getTitle())
+                .description(property.getDescription())
+
+                .type(property.getType())
+
+                .city(property.getCity())
+                .locality(property.getLocality())
+                .landmark(property.getLandmark())
+
+                .price(property.getPrice())
+                .priceUnit(property.getPriceUnit())
+
+                .beds(property.getBeds())
+                .baths(property.getBaths())
+
+                .squareFeet(property.getSquareFeet())
+
+                .deposit(property.getDeposit())
+
+                .negotiable(property.getNegotiable())
+
+                .furnishing(property.getFurnishing())
+
+                .parking(property.getParking())
+
+                .availableFrom(property.getAvailableFrom())
+
+                .preferredTenants(property.getPreferredTenants())
+
+                .facing(property.getFacing())
+
+                .floor(property.getFloor())
+
+                .totalFloors(property.getTotalFloors())
+
+                .propertyAge(property.getPropertyAge())
+
+                .balcony(property.getBalcony())
+
+                .isFeatured(property.getIsFeatured())
+
+                .isVerified(property.getIsVerified())
+
+                .images(property.getImages())
+
+                .videos(property.getVideos())
+
+                .amenities(property.getAmenities())
+
+                .ownerId(owner.getId())
+
                 .ownerName(ownerName)
-                .contactNumber(p.getContactNumber())
-                .status(p.getStatus())
-                .pgDetails(p.getPgDetails())
-                .createdAt(p.getCreatedAt())
-                .updatedAt(p.getUpdatedAt())
+
+                .contactNumber(property.getContactNumber())
+
+                .status(property.getStatus())
+
+                .pgDetails(property.getPgDetails())
+
+                .createdAt(property.getCreatedAt())
+
+                .updatedAt(property.getUpdatedAt())
+
                 .build();
     }
 }

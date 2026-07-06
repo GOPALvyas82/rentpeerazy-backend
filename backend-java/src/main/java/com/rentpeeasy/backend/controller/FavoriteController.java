@@ -21,22 +21,22 @@ public class FavoriteController {
     public ResponseEntity<List<PropertyDto>> getUserFavorites(Authentication authentication) {
         return ResponseEntity.ok(favoriteService.getUserFavorites(authentication.getName()));
     }
-    
+
     @PostMapping("/{propertyId}")
-    public ResponseEntity<String> addFavorite(
+    public ResponseEntity<Void> addFavorite(
             @PathVariable UUID propertyId,
             Authentication authentication
     ) {
         favoriteService.addFavorite(propertyId, authentication.getName());
-        return ResponseEntity.ok("Property added to favorites");
+        return ResponseEntity.noContent().build();
     }
-    
+
     @DeleteMapping("/{propertyId}")
-    public ResponseEntity<String> removeFavorite(
+    public ResponseEntity<Void> removeFavorite(
             @PathVariable UUID propertyId,
             Authentication authentication
     ) {
         favoriteService.removeFavorite(propertyId, authentication.getName());
-        return ResponseEntity.ok("Property removed from favorites");
+        return ResponseEntity.noContent().build();
     }
 }
