@@ -42,7 +42,7 @@ public class PropertyDto {
     private Integer totalFloors;
     private String propertyAge;
     private Integer balcony;
-
+    private String bhkType;
     private Boolean isFeatured;
     private Boolean isVerified;
     private List<String> images;

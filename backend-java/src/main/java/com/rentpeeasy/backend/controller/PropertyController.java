@@ -36,13 +36,14 @@ public class PropertyController {
             @RequestParam(required = false) String type,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
-            @RequestParam(required = false) String q
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String bhkType
     ) {
-        boolean hasFilter = city != null || type != null
+        boolean hasFilter = city != null || type != null || bhkType !=null
                 || minPrice != null || maxPrice != null || q != null;
         if (hasFilter) {
             return ResponseEntity.ok(
-                    propertyService.searchProperties(city, type, minPrice, maxPrice, q));
+                    propertyService.searchProperties(city, type, minPrice, maxPrice, q, bhkType));
         }
         return ResponseEntity.ok(propertyService.getAllProperties());
     }

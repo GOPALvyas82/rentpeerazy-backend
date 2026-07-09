@@ -44,17 +44,19 @@ public interface PropertyRepository extends JpaRepository<Property, UUID> {
         (
             :cityOrLocality IS NULL
             OR LOWER(p.city)
-                LIKE LOWER(CONCAT('%', :cityOrLocality, '%'))
+                LIKE LOWER(CONCAT('%', CAST(:cityOrLocality AS string), '%'))
             OR LOWER(p.locality)
-                LIKE LOWER(CONCAT('%', :cityOrLocality, '%'))
+                LIKE LOWER(CONCAT('%', CAST(:cityOrLocality AS string), '%'))
         )
         AND (:type IS NULL OR p.type = :type)
         AND (:minPrice IS NULL OR p.price >= :minPrice)
         AND (:maxPrice IS NULL OR p.price <= :maxPrice)
+        AND (:bhkType IS NULL OR p.bhkType = CAST(:bhkType AS string))
     """)
     List<Property> searchProperties(
-            @Param("cityOrLocality") String cityOrLocality,
+            @Param("cityOrLocality") String city,
             @Param("type") Property.PropertyType type,
+            @Param("bhkType") String bhkType,
             @Param("minPrice") BigDecimal minPrice,
             @Param("maxPrice") BigDecimal maxPrice
     );

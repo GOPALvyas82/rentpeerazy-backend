@@ -57,6 +57,9 @@ public class Property {
     private Integer beds;
     private Integer baths;
 
+    @Column(name = "bhk_type")
+    private String bhkType;
+
     @Column(name = "square_feet")
     private Integer squareFeet;
 

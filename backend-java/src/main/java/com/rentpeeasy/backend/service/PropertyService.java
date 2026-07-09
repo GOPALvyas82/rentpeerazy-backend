@@ -30,9 +30,7 @@ public class PropertyService {
     private static final Set<String> SEARCHABLE_TYPES = Set.of(
             "PG",
             "FLAT",
-            "APARTMENT",
             "VILLA",
-            "COMMERCIAL",
             "ROOM"
     );
 
@@ -70,11 +68,12 @@ public class PropertyService {
     }
 
     public List<PropertyDto> searchProperties(
-            String cityOrLocality,
+            String city,
             String type,
             BigDecimal minPrice,
             BigDecimal maxPrice,
-            String q
+            String q,
+            String bhkType
     ) {
 
         if (type != null) {
@@ -97,8 +96,9 @@ public class PropertyService {
         Property.PropertyType propertyType = parsePropertyType(type);
 
         return propertyRepository.searchProperties(
-                        cityOrLocality,
+                        city,
                         propertyType,
+                        bhkType,
                         minPrice,
                         maxPrice
                 )
@@ -308,6 +308,7 @@ public class PropertyService {
 
         property.setBeds(req.getBeds());
         property.setBaths(req.getBaths());
+        property.setBhkType(req.getBhkType());
 
         property.setSquareFeet(req.getSquareFeet());
 
@@ -419,6 +420,7 @@ public class PropertyService {
 
                 .beds(property.getBeds())
                 .baths(property.getBaths())
+                .bhkType(property.getBhkType())
 
                 .squareFeet(property.getSquareFeet())
 

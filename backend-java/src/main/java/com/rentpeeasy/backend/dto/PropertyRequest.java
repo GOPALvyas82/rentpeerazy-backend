@@ -41,6 +41,7 @@ public class PropertyRequest {
 
     private String priceUnit;
     private Integer beds;
+    private String bhkType;
     private Integer baths;
     private Integer squareFeet;
 
