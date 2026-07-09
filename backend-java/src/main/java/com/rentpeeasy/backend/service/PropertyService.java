@@ -10,7 +10,14 @@ import com.rentpeeasy.backend.entity.User;
 import com.rentpeeasy.backend.exception.ResourceNotFoundException;
 import com.rentpeeasy.backend.repository.PropertyRepository;
 import com.rentpeeasy.backend.repository.UserRepository;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,21 +25,15 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class PropertyService {
-
-    private static final Set<String> SEARCHABLE_TYPES = Set.of(
-            "PG",
-            "FLAT",
-            "VILLA",
-            "ROOM"
-    );
 
     private final PropertyRepository propertyRepository;
     private final UserRepository userRepository;
@@ -70,41 +71,281 @@ public class PropertyService {
     public List<PropertyDto> searchProperties(
             String city,
             String type,
+            List<String> types,
             BigDecimal minPrice,
             BigDecimal maxPrice,
             String q,
-            String bhkType
+            String bhkType,
+            List<String> bhkTypes,
+            List<String> furnishing,
+            List<String> parking,
+            List<String> tenants,
+            List<String> pets,
+            List<String> food,
+            List<String> drinking,
+            List<String> priceUnits,
+            List<String> security,
+            List<String> pgFor,
+            List<String> sharing,
+            Boolean verifiedOnly,
+            Boolean premiumOnly,
+            String sort
     ) {
+        Specification<Property> spec = buildPropertySpecification(
+                city, type, types, minPrice, maxPrice, q, bhkType, bhkTypes,
+                furnishing, parking, tenants, pets, food, drinking, priceUnits,
+                security, pgFor, sharing, verifiedOnly, premiumOnly
+        );
 
-        if (type != null) {
-            String normalizedType = type.trim().toUpperCase();
-
-            if (SEARCHABLE_TYPES.contains(normalizedType)) {
-                q = normalizedType;
-                type = null;
-            }
-        }
-
-        // Full-text keyword search
-        if (q != null && !q.isBlank()) {
-            return propertyRepository.fullTextSearch(q.trim())
-                    .stream()
-                    .map(this::mapToDto)
-                    .toList();
-        }
-
-        Property.PropertyType propertyType = parsePropertyType(type);
-
-        return propertyRepository.searchProperties(
-                        city,
-                        propertyType,
-                        bhkType,
-                        minPrice,
-                        maxPrice
-                )
+        return propertyRepository.findAll(spec, resolveSort(sort))
                 .stream()
                 .map(this::mapToDto)
                 .toList();
+    }
+
+    private Sort resolveSort(String sort) {
+        if (sort == null || sort.isBlank()) {
+            return Sort.by(Sort.Direction.DESC, "createdAt");
+        }
+
+        return switch (sort.toLowerCase(Locale.ROOT)) {
+            case "price_asc" -> Sort.by(Sort.Direction.ASC, "price");
+            case "price_desc" -> Sort.by(Sort.Direction.DESC, "price");
+            case "newest" -> Sort.by(Sort.Direction.DESC, "createdAt");
+            default -> Sort.by(Sort.Direction.DESC, "createdAt");
+        };
+    }
+
+    private Specification<Property> buildPropertySpecification(
+            String city,
+            String type,
+            List<String> types,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            String q,
+            String bhkType,
+            List<String> bhkTypes,
+            List<String> furnishing,
+            List<String> parking,
+            List<String> tenants,
+            List<String> pets,
+            List<String> food,
+            List<String> drinking,
+            List<String> priceUnits,
+            List<String> security,
+            List<String> pgFor,
+            List<String> sharing,
+            Boolean verifiedOnly,
+            Boolean premiumOnly
+    ) {
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            query.distinct(true);
+
+            String searchText = firstNonBlank(q, city);
+            if (searchText != null) {
+                String pattern = likePattern(searchText);
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("city")), pattern),
+                        cb.like(cb.lower(root.get("locality")), pattern),
+                        cb.like(cb.lower(root.get("landmark")), pattern),
+                        cb.like(cb.lower(root.get("title")), pattern)
+                ));
+            }
+
+            List<Property.PropertyType> propertyTypes = parsePropertyTypes(type, types);
+            if (!propertyTypes.isEmpty()) {
+                predicates.add(root.get("type").in(propertyTypes));
+            }
+
+            if (minPrice != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("price"), minPrice));
+            }
+
+            if (maxPrice != null) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("price"), maxPrice));
+            }
+
+            List<String> allBhkTypes = mergeValues(bhkType, bhkTypes);
+            if (!allBhkTypes.isEmpty()) {
+                predicates.add(root.get("bhkType").in(allBhkTypes));
+            }
+
+            List<Property.FurnishingType> furnishingTypes = parseFurnishingTypes(furnishing);
+            if (!furnishingTypes.isEmpty()) {
+                predicates.add(root.get("furnishing").in(furnishingTypes));
+            }
+
+            List<Property.ParkingType> parkingTypes = parseParkingTypes(parking);
+            if (!parkingTypes.isEmpty()) {
+                predicates.add(root.get("parking").in(parkingTypes));
+            }
+
+            if (hasValues(priceUnits)) {
+                predicates.add(root.get("priceUnit").in(priceUnits));
+            }
+
+            if (Boolean.TRUE.equals(verifiedOnly)) {
+                predicates.add(cb.isTrue(root.get("isVerified")));
+            }
+
+            if (Boolean.TRUE.equals(premiumOnly)) {
+                predicates.add(cb.isTrue(root.get("isFeatured")));
+            }
+
+            if (hasValues(tenants)) {
+                predicates.add(hasAnyElement(cb, query, root, "preferredTenants", tenants));
+            }
+
+            if (hasValues(pets)) {
+                predicates.add(hasAnyElement(cb, query, root, "amenities", mapPetsToAmenities(pets)));
+            }
+
+            if (hasValues(food)) {
+                predicates.add(hasAnyElement(cb, query, root, "amenities", food));
+            }
+
+            if (hasValues(drinking)) {
+                predicates.add(hasAnyElement(cb, query, root, "amenities", mapDrinkingToAmenities(drinking)));
+            }
+
+            if (hasValues(security)) {
+                predicates.add(hasAnyElement(cb, query, root, "amenities", security));
+            }
+
+            if (hasValues(pgFor)) {
+                predicates.add(cb.equal(root.get("type"), Property.PropertyType.PG));
+                predicates.add(pgDetailsContainsAny(cb, root, "pgFor", pgFor));
+            }
+
+            if (hasValues(sharing)) {
+                predicates.add(cb.equal(root.get("type"), Property.PropertyType.PG));
+                predicates.add(pgDetailsContainsAny(cb, root, "sharingTypes", sharing));
+            }
+
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+    }
+
+    private Predicate hasAnyElement(
+            CriteriaBuilder cb,
+            CriteriaQuery<?> query,
+            Root<Property> root,
+            String collectionName,
+            List<String> values
+    ) {
+        Subquery<UUID> subquery = query.subquery(UUID.class);
+        Root<Property> subRoot = subquery.from(Property.class);
+        var elementJoin = subRoot.join(collectionName);
+
+        subquery.select(subRoot.get("id"))
+                .where(
+                        cb.equal(subRoot.get("id"), root.get("id")),
+                        elementJoin.in(values)
+                );
+
+        return cb.exists(subquery);
+    }
+
+    private Predicate pgDetailsContainsAny(
+            CriteriaBuilder cb,
+            Root<Property> root,
+            String jsonKey,
+            List<String> values
+    ) {
+        var pgDetails = cb.lower(root.get("pgDetails"));
+        List<Predicate> matches = values.stream()
+                .filter(value -> value != null && !value.isBlank())
+                .map(value -> {
+                    String normalisedValue = value.toLowerCase(Locale.ROOT).trim();
+                    if ("colive".equals(normalisedValue)) {
+                        return cb.or(
+                                cb.like(pgDetails, "%\"" + jsonKey.toLowerCase(Locale.ROOT) + "\"%colive%"),
+                                cb.like(pgDetails, "%\"" + jsonKey.toLowerCase(Locale.ROOT) + "\"%coliving%")
+                        );
+                    }
+                    return cb.like(
+                            pgDetails,
+                            "%\"" + jsonKey.toLowerCase(Locale.ROOT) + "\"%" + normalisedValue + "%"
+                    );
+                })
+                .toList();
+
+        return cb.or(matches.toArray(new Predicate[0]));
+    }
+
+    private List<String> mapPetsToAmenities(List<String> pets) {
+        return pets.stream()
+                .map(value -> "Allowed".equalsIgnoreCase(value) ? "Pets Allowed" : "Pets Not Allowed")
+                .toList();
+    }
+
+    private List<String> mapDrinkingToAmenities(List<String> drinking) {
+        return drinking.stream()
+                .map(value -> "Allowed".equalsIgnoreCase(value) ? "Drinking Allowed" : "Drinking Not Allowed")
+                .toList();
+    }
+
+    private List<Property.PropertyType> parsePropertyTypes(String type, List<String> types) {
+        return mergeValues(type, types).stream()
+                .map(this::parsePropertyType)
+                .flatMap(Optional::stream)
+                .toList();
+    }
+
+    private List<Property.FurnishingType> parseFurnishingTypes(List<String> values) {
+        if (!hasValues(values)) return List.of();
+
+        return values.stream()
+                .map(value -> parseEnum(Property.FurnishingType.class, value))
+                .flatMap(Optional::stream)
+                .toList();
+    }
+
+    private List<Property.ParkingType> parseParkingTypes(List<String> values) {
+        if (!hasValues(values)) return List.of();
+
+        return values.stream()
+                .map(value -> parseEnum(Property.ParkingType.class, value))
+                .flatMap(Optional::stream)
+                .toList();
+    }
+
+    private <E extends Enum<E>> Optional<E> parseEnum(Class<E> enumType, String value) {
+        if (value == null || value.isBlank()) return Optional.empty();
+
+        try {
+            return Optional.of(Enum.valueOf(enumType, value.toUpperCase(Locale.ROOT)));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+
+    private List<String> mergeValues(String singleValue, List<String> values) {
+        List<String> merged = new ArrayList<>();
+        if (singleValue != null && !singleValue.isBlank()) {
+            merged.add(singleValue);
+        }
+        if (values != null) {
+            values.stream()
+                    .filter(value -> value != null && !value.isBlank())
+                    .forEach(merged::add);
+        }
+        return merged;
+    }
+
+    private boolean hasValues(List<String> values) {
+        return values != null && values.stream().anyMatch(value -> value != null && !value.isBlank());
+    }
+
+    private String firstNonBlank(String first, String second) {
+        if (first != null && !first.isBlank()) return first.trim();
+        if (second != null && !second.isBlank()) return second.trim();
+        return null;
+    }
+
+    private String likePattern(String value) {
+        return "%" + value.trim().toLowerCase(Locale.ROOT) + "%";
     }
 
     public List<PropertyDto> getOwnerProperties(String username) {
@@ -269,21 +510,8 @@ public class PropertyService {
         }
     }
 
-    private Property.PropertyType parsePropertyType(
-            String type
-    ) {
-
-        if (type == null || type.isBlank()) {
-            return null;
-        }
-
-        try {
-            return Property.PropertyType.valueOf(
-                    type.toUpperCase()
-            );
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
+    private Optional<Property.PropertyType> parsePropertyType(String type) {
+        return parseEnum(Property.PropertyType.class, type);
     }
 
     private void applyRequest(

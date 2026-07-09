@@ -34,18 +34,48 @@ public class PropertyController {
     public ResponseEntity<List<PropertyDto>> getAllProperties(
             @RequestParam(required = false) String city,
             @RequestParam(required = false) String type,
+            @RequestParam(required = false) List<String> types,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) String q,
-            @RequestParam(required = false) String bhkType
+            @RequestParam(required = false) String bhkType,
+            @RequestParam(required = false) List<String> bhkTypes,
+            @RequestParam(required = false) List<String> furnishing,
+            @RequestParam(required = false) List<String> parking,
+            @RequestParam(required = false) List<String> tenants,
+            @RequestParam(required = false) List<String> pets,
+            @RequestParam(required = false) List<String> food,
+            @RequestParam(required = false) List<String> drinking,
+            @RequestParam(required = false) List<String> priceUnits,
+            @RequestParam(required = false) List<String> security,
+            @RequestParam(required = false) List<String> pgFor,
+            @RequestParam(required = false) List<String> sharing,
+            @RequestParam(required = false) Boolean verifiedOnly,
+            @RequestParam(required = false) Boolean premiumOnly,
+            @RequestParam(required = false) String sort
     ) {
-        boolean hasFilter = city != null || type != null || bhkType !=null
-                || minPrice != null || maxPrice != null || q != null;
+        boolean hasFilter = city != null || type != null || hasValues(types)
+                || minPrice != null || maxPrice != null || q != null
+                || bhkType != null || hasValues(bhkTypes) || hasValues(furnishing)
+                || hasValues(parking) || hasValues(tenants) || hasValues(pets)
+                || hasValues(food) || hasValues(drinking) || hasValues(priceUnits)
+                || hasValues(security) || hasValues(pgFor) || hasValues(sharing)
+                || Boolean.TRUE.equals(verifiedOnly) || Boolean.TRUE.equals(premiumOnly)
+                || (sort != null && !sort.isBlank());
+
         if (hasFilter) {
-            return ResponseEntity.ok(
-                    propertyService.searchProperties(city, type, minPrice, maxPrice, q, bhkType));
+            return ResponseEntity.ok(propertyService.searchProperties(
+                    city, type, types, minPrice, maxPrice, q, bhkType, bhkTypes,
+                    furnishing, parking, tenants, pets, food, drinking, priceUnits,
+                    security, pgFor, sharing, verifiedOnly, premiumOnly, sort
+            ));
         }
+
         return ResponseEntity.ok(propertyService.getAllProperties());
+    }
+
+    private boolean hasValues(List<String> values) {
+        return values != null && !values.isEmpty();
     }
 
     // /featured MUST be declared before /{id} so Spring doesn't
