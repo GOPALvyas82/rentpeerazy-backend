@@ -45,6 +45,12 @@ public class Property {
     @Column(nullable = false)
     private String locality;
 
+    @Column(name = "sub_area")
+    private String subArea;
+
+    @Column(name = "location_sub_area_id")
+    private Long locationSubAreaId;
+
     private String landmark;
 
     @Column(nullable = false)

@@ -30,6 +30,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
+import com.rentpeeasy.backend.dto.LocationSelectionDto;
+import com.rentpeeasy.backend.entity.LocationArea;
+import com.rentpeeasy.backend.entity.LocationCity;
+import com.rentpeeasy.backend.entity.LocationState;
+import com.rentpeeasy.backend.entity.LocationSubArea;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +45,7 @@ public class PropertyService {
     private final PropertyRepository propertyRepository;
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
+    private final LocationService locationService;
 
     // ─────────────────────────────────────────────────────────────
     // Public APIs
@@ -69,6 +77,10 @@ public class PropertyService {
     }
 
     public List<PropertyDto> searchProperties(
+            Long stateId,
+            Long cityId,
+            Long areaId,
+            Long subAreaId,
             String city,
             String type,
             List<String> types,
@@ -91,13 +103,35 @@ public class PropertyService {
             Boolean premiumOnly,
             String sort
     ) {
-        Specification<Property> spec = buildPropertySpecification(
-                city, type, types, minPrice, maxPrice, q, bhkType, bhkTypes,
-                furnishing, parking, tenants, pets, food, drinking, priceUnits,
-                security, pgFor, sharing, verifiedOnly, premiumOnly
+        Specification<Property> specification = buildPropertySpecification(
+                stateId,
+                cityId,
+                areaId,
+                subAreaId,
+                city,
+                type,
+                types,
+                minPrice,
+                maxPrice,
+                q,
+                bhkType,
+                bhkTypes,
+                furnishing,
+                parking,
+                tenants,
+                pets,
+                food,
+                drinking,
+                priceUnits,
+                security,
+                pgFor,
+                sharing,
+                verifiedOnly,
+                premiumOnly
         );
 
-        return propertyRepository.findAll(spec, resolveSort(sort))
+        return propertyRepository
+                .findAll(specification, resolveSort(sort))
                 .stream()
                 .map(this::mapToDto)
                 .toList();
@@ -117,6 +151,10 @@ public class PropertyService {
     }
 
     private Specification<Property> buildPropertySpecification(
+            Long stateId,
+            Long cityId,
+            Long areaId,
+            Long subAreaId,
             String city,
             String type,
             List<String> types,
@@ -142,88 +180,289 @@ public class PropertyService {
             List<Predicate> predicates = new ArrayList<>();
             query.distinct(true);
 
-            String searchText = firstNonBlank(q, city);
-            if (searchText != null) {
-                String pattern = likePattern(searchText);
-                predicates.add(cb.or(
-                        cb.like(cb.lower(root.get("city")), pattern),
-                        cb.like(cb.lower(root.get("locality")), pattern),
-                        cb.like(cb.lower(root.get("landmark")), pattern),
-                        cb.like(cb.lower(root.get("title")), pattern)
-                ));
+            if (
+                    stateId != null ||
+                            cityId != null ||
+                            areaId != null ||
+                            subAreaId != null
+            ) {
+                Subquery<Long> locationQuery = query.subquery(Long.class);
+
+                Root<LocationSubArea> subAreaRoot =
+                        locationQuery.from(LocationSubArea.class);
+
+                Root<LocationArea> areaRoot =
+                        locationQuery.from(LocationArea.class);
+
+                Root<LocationCity> cityRoot =
+                        locationQuery.from(LocationCity.class);
+
+                Root<LocationState> stateRoot =
+                        locationQuery.from(LocationState.class);
+
+                List<Predicate> locationPredicates = new ArrayList<>();
+
+                locationPredicates.add(
+                        cb.equal(
+                                subAreaRoot.get("areaId"),
+                                areaRoot.get("id")
+                        )
+                );
+
+                locationPredicates.add(
+                        cb.equal(
+                                areaRoot.get("cityId"),
+                                cityRoot.get("id")
+                        )
+                );
+
+                locationPredicates.add(
+                        cb.equal(
+                                cityRoot.get("stateId"),
+                                stateRoot.get("id")
+                        )
+                );
+
+                if (stateId != null) {
+                    locationPredicates.add(
+                            cb.equal(stateRoot.get("id"), stateId)
+                    );
+                }
+
+                if (cityId != null) {
+                    locationPredicates.add(
+                            cb.equal(cityRoot.get("id"), cityId)
+                    );
+                }
+
+                if (areaId != null) {
+                    locationPredicates.add(
+                            cb.equal(areaRoot.get("id"), areaId)
+                    );
+                }
+
+                if (subAreaId != null) {
+                    locationPredicates.add(
+                            cb.equal(subAreaRoot.get("id"), subAreaId)
+                    );
+                }
+
+                locationQuery
+                        .select(subAreaRoot.<Long>get("id"))
+                        .where(
+                                locationPredicates.toArray(
+                                        new Predicate[0]
+                                )
+                        );
+
+                predicates.add(
+                        root.<Long>get("locationSubAreaId")
+                                .in(locationQuery)
+                );
             }
 
-            List<Property.PropertyType> propertyTypes = parsePropertyTypes(type, types);
+            String searchText = firstNonBlank(q, city);
+
+            if (searchText != null) {
+                String pattern = likePattern(searchText);
+
+                predicates.add(
+                        cb.or(
+                                cb.like(
+                                        cb.lower(root.get("city")),
+                                        pattern
+                                ),
+                                cb.like(
+                                        cb.lower(root.get("locality")),
+                                        pattern
+                                ),
+                                cb.like(
+                                        cb.lower(root.get("subArea")),
+                                        pattern
+                                ),
+                                cb.like(
+                                        cb.lower(root.get("landmark")),
+                                        pattern
+                                ),
+                                cb.like(
+                                        cb.lower(root.get("title")),
+                                        pattern
+                                )
+                        )
+                );
+            }
+
+            List<Property.PropertyType> propertyTypes =
+                    parsePropertyTypes(type, types);
+
             if (!propertyTypes.isEmpty()) {
-                predicates.add(root.get("type").in(propertyTypes));
+                predicates.add(
+                        root.get("type").in(propertyTypes)
+                );
             }
 
             if (minPrice != null) {
-                predicates.add(cb.greaterThanOrEqualTo(root.get("price"), minPrice));
+                predicates.add(
+                        cb.greaterThanOrEqualTo(
+                                root.get("price"),
+                                minPrice
+                        )
+                );
             }
 
             if (maxPrice != null) {
-                predicates.add(cb.lessThanOrEqualTo(root.get("price"), maxPrice));
+                predicates.add(
+                        cb.lessThanOrEqualTo(
+                                root.get("price"),
+                                maxPrice
+                        )
+                );
             }
 
-            List<String> allBhkTypes = mergeValues(bhkType, bhkTypes);
+            List<String> allBhkTypes =
+                    mergeValues(bhkType, bhkTypes);
+
             if (!allBhkTypes.isEmpty()) {
-                predicates.add(root.get("bhkType").in(allBhkTypes));
+                predicates.add(
+                        root.get("bhkType").in(allBhkTypes)
+                );
             }
 
-            List<Property.FurnishingType> furnishingTypes = parseFurnishingTypes(furnishing);
+            List<Property.FurnishingType> furnishingTypes =
+                    parseFurnishingTypes(furnishing);
+
             if (!furnishingTypes.isEmpty()) {
-                predicates.add(root.get("furnishing").in(furnishingTypes));
+                predicates.add(
+                        root.get("furnishing").in(furnishingTypes)
+                );
             }
 
-            List<Property.ParkingType> parkingTypes = parseParkingTypes(parking);
+            List<Property.ParkingType> parkingTypes =
+                    parseParkingTypes(parking);
+
             if (!parkingTypes.isEmpty()) {
-                predicates.add(root.get("parking").in(parkingTypes));
+                predicates.add(
+                        root.get("parking").in(parkingTypes)
+                );
             }
 
             if (hasValues(priceUnits)) {
-                predicates.add(root.get("priceUnit").in(priceUnits));
+                predicates.add(
+                        root.get("priceUnit").in(priceUnits)
+                );
             }
 
             if (Boolean.TRUE.equals(verifiedOnly)) {
-                predicates.add(cb.isTrue(root.get("isVerified")));
+                predicates.add(
+                        cb.isTrue(root.get("isVerified"))
+                );
             }
 
             if (Boolean.TRUE.equals(premiumOnly)) {
-                predicates.add(cb.isTrue(root.get("isFeatured")));
+                predicates.add(
+                        cb.isTrue(root.get("isFeatured"))
+                );
             }
 
             if (hasValues(tenants)) {
-                predicates.add(hasAnyElement(cb, query, root, "preferredTenants", tenants));
+                predicates.add(
+                        hasAnyElement(
+                                cb,
+                                query,
+                                root,
+                                "preferredTenants",
+                                tenants
+                        )
+                );
             }
 
             if (hasValues(pets)) {
-                predicates.add(hasAnyElement(cb, query, root, "amenities", mapPetsToAmenities(pets)));
+                predicates.add(
+                        hasAnyElement(
+                                cb,
+                                query,
+                                root,
+                                "amenities",
+                                mapPetsToAmenities(pets)
+                        )
+                );
             }
 
             if (hasValues(food)) {
-                predicates.add(hasAnyElement(cb, query, root, "amenities", food));
+                predicates.add(
+                        hasAnyElement(
+                                cb,
+                                query,
+                                root,
+                                "amenities",
+                                food
+                        )
+                );
             }
 
             if (hasValues(drinking)) {
-                predicates.add(hasAnyElement(cb, query, root, "amenities", mapDrinkingToAmenities(drinking)));
+                predicates.add(
+                        hasAnyElement(
+                                cb,
+                                query,
+                                root,
+                                "amenities",
+                                mapDrinkingToAmenities(drinking)
+                        )
+                );
             }
 
             if (hasValues(security)) {
-                predicates.add(hasAnyElement(cb, query, root, "amenities", security));
+                predicates.add(
+                        hasAnyElement(
+                                cb,
+                                query,
+                                root,
+                                "amenities",
+                                security
+                        )
+                );
             }
 
             if (hasValues(pgFor)) {
-                predicates.add(cb.equal(root.get("type"), Property.PropertyType.PG));
-                predicates.add(pgDetailsContainsAny(cb, root, "pgFor", pgFor));
+                predicates.add(
+                        cb.equal(
+                                root.get("type"),
+                                Property.PropertyType.PG
+                        )
+                );
+
+                predicates.add(
+                        pgDetailsContainsAny(
+                                cb,
+                                root,
+                                "pgFor",
+                                pgFor
+                        )
+                );
             }
 
             if (hasValues(sharing)) {
-                predicates.add(cb.equal(root.get("type"), Property.PropertyType.PG));
-                predicates.add(pgDetailsContainsAny(cb, root, "sharingTypes", sharing));
+                predicates.add(
+                        cb.equal(
+                                root.get("type"),
+                                Property.PropertyType.PG
+                        )
+                );
+
+                predicates.add(
+                        pgDetailsContainsAny(
+                                cb,
+                                root,
+                                "sharingTypes",
+                                sharing
+                        )
+                );
             }
 
-            return cb.and(predicates.toArray(new Predicate[0]));
+            return cb.and(
+                    predicates.toArray(new Predicate[0])
+            );
         };
     }
 
@@ -524,8 +763,17 @@ public class PropertyService {
 
         property.setType(req.getType());
 
-        property.setCity(req.getCity());
-        property.setLocality(req.getLocality());
+        property.setType(req.getType());
+
+        var location = locationService.resolveSelection(
+                req.getSubAreaId()
+        );
+
+        property.setCity(location.cityName());
+        property.setLocality(location.areaName());
+        property.setSubArea(location.subAreaName());
+        property.setLocationSubAreaId(location.subAreaId());
+
         property.setLandmark(req.getLandmark());
 
         property.setPrice(req.getPrice());
@@ -625,79 +873,81 @@ public class PropertyService {
 
         User owner = property.getOwner();
 
-        String ownerName = Optional.ofNullable(
-                        owner.getFullName()
-                )
+        String ownerName = Optional.ofNullable(owner.getFullName())
                 .filter(name -> !name.isBlank())
                 .orElse(owner.getUsername());
 
+        LocationSelectionDto location =
+                property.getLocationSubAreaId() != null
+                        ? locationService.resolveSelection(
+                        property.getLocationSubAreaId()
+                )
+                        : null;
+
         return PropertyDto.builder()
                 .id(property.getId())
-
                 .title(property.getTitle())
                 .description(property.getDescription())
-
                 .type(property.getType())
 
-                .city(property.getCity())
-                .locality(property.getLocality())
-                .landmark(property.getLandmark())
+                .state(location != null ? location.stateName() : null)
+                .stateId(location != null ? location.stateId() : null)
 
+                .city(
+                        location != null
+                                ? location.cityName()
+                                : property.getCity()
+                )
+                .cityId(location != null ? location.cityId() : null)
+
+                .locality(
+                        location != null
+                                ? location.areaName()
+                                : property.getLocality()
+                )
+                .areaId(location != null ? location.areaId() : null)
+
+                .subArea(
+                        location != null
+                                ? location.subAreaName()
+                                : property.getSubArea()
+                )
+                .subAreaId(
+                        location != null
+                                ? location.subAreaId()
+                                : property.getLocationSubAreaId()
+                )
+
+                .landmark(property.getLandmark())
                 .price(property.getPrice())
                 .priceUnit(property.getPriceUnit())
-
                 .beds(property.getBeds())
                 .baths(property.getBaths())
                 .bhkType(property.getBhkType())
-
                 .squareFeet(property.getSquareFeet())
-
                 .deposit(property.getDeposit())
-
                 .negotiable(property.getNegotiable())
-
                 .furnishing(property.getFurnishing())
-
                 .parking(property.getParking())
-
                 .availableFrom(property.getAvailableFrom())
-
                 .preferredTenants(property.getPreferredTenants())
-
                 .facing(property.getFacing())
-
                 .floor(property.getFloor())
-
                 .totalFloors(property.getTotalFloors())
-
                 .propertyAge(property.getPropertyAge())
-
                 .balcony(property.getBalcony())
-
                 .isFeatured(property.getIsFeatured())
-
                 .isVerified(property.getIsVerified())
-
                 .images(property.getImages())
-
                 .videos(property.getVideos())
-
                 .amenities(property.getAmenities())
-
                 .ownerId(owner.getId())
-
                 .ownerName(ownerName)
-
                 .contactNumber(property.getContactNumber())
-
                 .status(property.getStatus())
-
                 .pgDetails(property.getPgDetails())
-
                 .createdAt(property.getCreatedAt())
-
                 .updatedAt(property.getUpdatedAt())
-
                 .build();
     }
 }

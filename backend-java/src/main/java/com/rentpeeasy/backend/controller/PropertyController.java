@@ -52,28 +52,73 @@ public class PropertyController {
             @RequestParam(required = false) List<String> sharing,
             @RequestParam(required = false) Boolean verifiedOnly,
             @RequestParam(required = false) Boolean premiumOnly,
-            @RequestParam(required = false) String sort
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) Long stateId,
+            @RequestParam(required = false) Long cityId,
+            @RequestParam(required = false) Long areaId,
+            @RequestParam(required = false) Long subAreaId
     ) {
-        boolean hasFilter = city != null || type != null || hasValues(types)
-                || minPrice != null || maxPrice != null || q != null
-                || bhkType != null || hasValues(bhkTypes) || hasValues(furnishing)
-                || hasValues(parking) || hasValues(tenants) || hasValues(pets)
-                || hasValues(food) || hasValues(drinking) || hasValues(priceUnits)
-                || hasValues(security) || hasValues(pgFor) || hasValues(sharing)
-                || Boolean.TRUE.equals(verifiedOnly) || Boolean.TRUE.equals(premiumOnly)
-                || (sort != null && !sort.isBlank());
+        boolean hasFilter =
+                stateId != null
+                        || cityId != null
+                        || areaId != null
+                        || subAreaId != null
+                        || city != null
+                        || type != null
+                        || hasValues(types)
+                        || minPrice != null
+                        || maxPrice != null
+                        || q != null
+                        || bhkType != null
+                        || hasValues(bhkTypes)
+                        || hasValues(furnishing)
+                        || hasValues(parking)
+                        || hasValues(tenants)
+                        || hasValues(pets)
+                        || hasValues(food)
+                        || hasValues(drinking)
+                        || hasValues(priceUnits)
+                        || hasValues(security)
+                        || hasValues(pgFor)
+                        || hasValues(sharing)
+                        || Boolean.TRUE.equals(verifiedOnly)
+                        || Boolean.TRUE.equals(premiumOnly)
+                        || (sort != null && !sort.isBlank());
 
         if (hasFilter) {
-            return ResponseEntity.ok(propertyService.searchProperties(
-                    city, type, types, minPrice, maxPrice, q, bhkType, bhkTypes,
-                    furnishing, parking, tenants, pets, food, drinking, priceUnits,
-                    security, pgFor, sharing, verifiedOnly, premiumOnly, sort
-            ));
+            return ResponseEntity.ok(
+                    propertyService.searchProperties(
+                            stateId,
+                            cityId,
+                            areaId,
+                            subAreaId,
+                            city,
+                            type,
+                            types,
+                            minPrice,
+                            maxPrice,
+                            q,
+                            bhkType,
+                            bhkTypes,
+                            furnishing,
+                            parking,
+                            tenants,
+                            pets,
+                            food,
+                            drinking,
+                            priceUnits,
+                            security,
+                            pgFor,
+                            sharing,
+                            verifiedOnly,
+                            premiumOnly,
+                            sort
+                    )
+            );
         }
 
         return ResponseEntity.ok(propertyService.getAllProperties());
     }
-
     private boolean hasValues(List<String> values) {
         return values != null && !values.isEmpty();
     }

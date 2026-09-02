@@ -13,5 +13,7 @@
     <include file="db/changelog/changes/006-extend-users-table.xml"/>
     <include file="db/changelog/changes/007-extend-properties-table.xml"/>
     <include file="db/changelog/changes/008-fix-property-text-columns.xml"/>
+    <include file="db/changelog/changes/009-create-location-master.xml"/>
+    <include file="db/changelog/changes/010-add-property-location-reference.xml"/>
 
 </databaseChangeLog>

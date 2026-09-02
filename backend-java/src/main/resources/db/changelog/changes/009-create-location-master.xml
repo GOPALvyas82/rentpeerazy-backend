@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="009-create-location-state" author="rentpeeasy">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="location_states"/></not>
+        </preConditions>
+        <createTable tableName="location_states">
+            <column name="id" type="bigint" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="name" type="varchar(100)"><constraints nullable="false" unique="true"/></column>
+            <column name="enabled" type="boolean" defaultValueBoolean="true"><constraints nullable="false"/></column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="009-create-location-city" author="rentpeeasy">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="location_cities"/></not>
+        </preConditions>
+        <createTable tableName="location_cities">
+            <column name="id" type="bigint" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="state_id" type="bigint">
+                <constraints nullable="false" foreignKeyName="fk_location_city_state" references="location_states(id)"/>
+            </column>
+            <column name="name" type="varchar(100)"><constraints nullable="false"/></column>
+            <column name="enabled" type="boolean" defaultValueBoolean="true"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="location_cities" columnNames="state_id,name" constraintName="uk_location_city_state_name"/>
+    </changeSet>
+
+    <changeSet id="009-create-location-area" author="rentpeeasy">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="location_areas"/></not>
+        </preConditions>
+        <createTable tableName="location_areas">
+            <column name="id" type="bigint" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="city_id" type="bigint">
+                <constraints nullable="false" foreignKeyName="fk_location_area_city" references="location_cities(id)"/>
+            </column>
+            <column name="name" type="varchar(200)"><constraints nullable="false"/></column>
+            <column name="enabled" type="boolean" defaultValueBoolean="true"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="location_areas" columnNames="city_id,name" constraintName="uk_location_area_city_name"/>
+        <createIndex tableName="location_areas" indexName="idx_location_areas_city"><column name="city_id"/></createIndex>
+    </changeSet>
+
+    <changeSet id="009-create-location-sub-area" author="rentpeeasy">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="location_sub_areas"/></not>
+        </preConditions>
+        <createTable tableName="location_sub_areas">
+            <column name="id" type="bigint" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="area_id" type="bigint">
+                <constraints nullable="false" foreignKeyName="fk_location_sub_area_area" references="location_areas(id)"/>
+            </column>
+            <column name="name" type="varchar(255)"><constraints nullable="false"/></column>
+            <column name="enabled" type="boolean" defaultValueBoolean="true"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="location_sub_areas" columnNames="area_id,name" constraintName="uk_location_sub_area_area_name"/>
+        <createIndex tableName="location_sub_areas" indexName="idx_location_sub_areas_area"><column name="area_id"/></createIndex>
+    </changeSet>
+
+    <changeSet id="009-add-property-sub-area" author="rentpeeasy">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="properties" columnName="sub_area"/></not>
+        </preConditions>
+        <addColumn tableName="properties">
+            <column name="sub_area" type="varchar(255)"/>
+        </addColumn>
+        <createIndex tableName="properties" indexName="idx_properties_sub_area">
+            <column name="sub_area"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

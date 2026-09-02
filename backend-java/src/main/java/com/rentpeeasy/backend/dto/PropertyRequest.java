@@ -27,11 +27,12 @@ public class PropertyRequest {
     @NotNull(message = "Property type is required")
     private Property.PropertyType type;
 
-    @NotBlank(message = "City is required")
     private String city;
 
-    @NotBlank(message = "Locality is required")
     private String locality;
+
+    @NotNull(message = "Sub-area selection is required")
+    private Long subAreaId;
 
     private String landmark;
 

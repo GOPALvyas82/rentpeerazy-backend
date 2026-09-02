@@ -46,7 +46,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login", "/api/auth/register",
                                 "/api/auth/refresh", "/api/auth/test").permitAll()
                         .requestMatchers(HttpMethod.GET,
-                                "/api/properties", "/api/properties/**").permitAll()
+                                "/api/properties", "/api/properties/**","/api/locations/**").permitAll()
                         // Authenticated profile update
                         .requestMatchers("/api/auth/**").authenticated()
                         // Owner dashboard (OWNER or ADMIN)

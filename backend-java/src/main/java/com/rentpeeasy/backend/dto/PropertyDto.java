@@ -23,6 +23,8 @@ public class PropertyDto {
     private Property.PropertyType type;
     private String city;
     private String locality;
+    private String subArea;
+    private Long subAreaId;
     private String landmark;
     private BigDecimal price;
     private String priceUnit;
@@ -55,4 +57,9 @@ public class PropertyDto {
     private String pgDetails;   // raw JSON — frontend parses
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    private String state;
+    private Long stateId;
+    private Long cityId;
+    private Long areaId;
 }
