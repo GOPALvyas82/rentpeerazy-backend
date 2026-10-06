@@ -1,5 +1,6 @@
 package com.rentpeeasy.backend.controller;
 
+import com.rentpeeasy.backend.dto.LocationAreaDto;
 import com.rentpeeasy.backend.dto.LocationOptionDto;
 import com.rentpeeasy.backend.service.LocationService;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +36,7 @@ public class LocationController {
     }
 
     @GetMapping("/areas")
-    public ResponseEntity<List<LocationOptionDto>> getAreas(
+    public ResponseEntity<List<LocationAreaDto>> getAreas(
             @RequestParam Long cityId
     ) {
         return ResponseEntity.ok(

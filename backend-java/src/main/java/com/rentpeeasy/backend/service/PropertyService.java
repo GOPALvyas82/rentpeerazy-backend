@@ -7,6 +7,7 @@ import com.rentpeeasy.backend.dto.PropertyDto;
 import com.rentpeeasy.backend.dto.PropertyRequest;
 import com.rentpeeasy.backend.entity.Property;
 import com.rentpeeasy.backend.entity.User;
+import com.rentpeeasy.backend.exception.EmailNotVerifiedException;
 import com.rentpeeasy.backend.exception.ResourceNotFoundException;
 import com.rentpeeasy.backend.repository.PropertyRepository;
 import com.rentpeeasy.backend.repository.UserRepository;
@@ -635,6 +636,10 @@ public class PropertyService {
                                 "User not found"
                         )
                 );
+
+        if (!Boolean.TRUE.equals(owner.getEmailVerified())) {
+            throw new EmailNotVerifiedException(owner.getEmail());
+        }
 
         Property property = Property.builder()
                 .owner(owner)

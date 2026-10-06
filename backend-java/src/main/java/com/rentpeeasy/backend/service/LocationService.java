@@ -1,6 +1,9 @@
 package com.rentpeeasy.backend.service;
 
+import com.rentpeeasy.backend.dto.LocationAreaDto;
 import com.rentpeeasy.backend.dto.LocationOptionDto;
+import com.rentpeeasy.backend.entity.LocationArea;
+import com.rentpeeasy.backend.entity.LocationSubArea;
 import com.rentpeeasy.backend.repository.LocationAreaRepository;
 import com.rentpeeasy.backend.repository.LocationCityRepository;
 import com.rentpeeasy.backend.repository.LocationStateRepository;
@@ -8,7 +11,10 @@ import com.rentpeeasy.backend.repository.LocationSubAreaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import com.rentpeeasy.backend.dto.LocationSelectionDto;
 
 import java.util.List;
@@ -45,13 +51,37 @@ public class LocationService {
                 .toList();
     }
 
-    public List<LocationOptionDto> getAreas(Long cityId) {
-        return areaRepository
-                .findByCityIdAndEnabledTrueOrderByNameAsc(cityId)
+    public List<LocationAreaDto> getAreas(Long cityId) {
+        var areas = areaRepository
+                .findByCityIdAndEnabledTrueOrderByNameAsc(cityId);
+
+        var areaIds = areas.stream()
+                .map(LocationArea::getId)
+                .toList();
+
+        var subAreasByAreaId = areaIds.isEmpty()
+                ? Map.<Long, List<LocationSubArea>>of()
+                : subAreaRepository
+                .findByAreaIdInAndEnabledTrueOrderByNameAsc(areaIds)
                 .stream()
-                .map(area -> new LocationOptionDto(
+                .collect(Collectors.groupingBy(
+                        LocationSubArea::getAreaId,
+                        LinkedHashMap::new,
+                        Collectors.toList()
+                ));
+
+        return areas.stream()
+                .map(area -> new LocationAreaDto(
                         area.getId(),
-                        area.getName()
+                        area.getName(),
+                        subAreasByAreaId
+                                .getOrDefault(area.getId(), List.of())
+                                .stream()
+                                .map(subArea -> new LocationOptionDto(
+                                        subArea.getId(),
+                                        subArea.getName()
+                                ))
+                                .toList()
                 ))
                 .toList();
     }

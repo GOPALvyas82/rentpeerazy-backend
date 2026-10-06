@@ -20,5 +20,7 @@ public class UserDto {
     private String phoneNumber;
     private String avatarUrl;   // added
     private String role;
+    private Boolean phoneVerified;
+    private Boolean emailVerified;
     private LocalDateTime createdAt;
 }

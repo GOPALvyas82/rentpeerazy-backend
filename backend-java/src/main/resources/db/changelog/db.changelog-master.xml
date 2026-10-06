@@ -15,5 +15,6 @@
     <include file="db/changelog/changes/008-fix-property-text-columns.xml"/>
     <include file="db/changelog/changes/009-create-location-master.xml"/>
     <include file="db/changelog/changes/010-add-property-location-reference.xml"/>
+    <include file="db/changelog/changes/011-add-otp-verification.xml"/>
 
 </databaseChangeLog>

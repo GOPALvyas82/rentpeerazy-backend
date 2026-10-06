@@ -13,5 +13,10 @@ public interface LocationSubAreaRepository
             Long areaId
     );
 
+    List<LocationSubArea> findByAreaIdInAndEnabledTrueOrderByNameAsc(
+            List<Long> areaIds
+    );
+
     Optional<LocationSubArea> findByIdAndEnabledTrue(Long id);
 }
+

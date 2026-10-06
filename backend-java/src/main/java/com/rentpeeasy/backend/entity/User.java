@@ -57,6 +57,17 @@ public class User implements UserDetails {
     @Builder.Default
     private Boolean enabled = true;
 
+    // New accounts start unverified and must complete OTP verification.
+    // Existing rows were backfilled to true by the migration that added
+    // these columns, so nobody already registered gets locked out.
+    @Column(name = "phone_verified", nullable = false)
+    @Builder.Default
+    private Boolean phoneVerified = false;
+
+    @Column(name = "email_verified", nullable = false)
+    @Builder.Default
+    private Boolean emailVerified = false;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

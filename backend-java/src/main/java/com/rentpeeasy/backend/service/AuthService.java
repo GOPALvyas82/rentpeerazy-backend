@@ -1,8 +1,10 @@
 package com.rentpeeasy.backend.service;
 
 import com.rentpeeasy.backend.dto.*;
+import com.rentpeeasy.backend.entity.OtpVerification;
 import com.rentpeeasy.backend.entity.RefreshToken;
 import com.rentpeeasy.backend.entity.User;
+import com.rentpeeasy.backend.exception.PhoneNotVerifiedException;
 import com.rentpeeasy.backend.exception.ResourceNotFoundException;
 import com.rentpeeasy.backend.repository.RefreshTokenRepository;
 import com.rentpeeasy.backend.repository.UserRepository;
@@ -28,13 +30,25 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
     private final UserDetailsService userDetailsService;
+    private final OtpService otpService;
 
     @Transactional
-    public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByUsername(request.getUsername()))
-            throw new IllegalArgumentException("Username already exists");
-        if (userRepository.existsByEmail(request.getEmail()))
-            throw new IllegalArgumentException("Email already exists");
+    public RegisterResponse register(RegisterRequest request) {
+        // An account that never completed phone verification doesn't count
+        // as a real registered user — free up its username/email instead of
+        // letting an abandoned signup permanently squat them.
+        userRepository.findByUsername(request.getUsername()).ifPresent(existing -> {
+            if (Boolean.TRUE.equals(existing.getPhoneVerified())) {
+                throw new IllegalArgumentException("Username already exists");
+            }
+            userRepository.delete(existing);
+        });
+        userRepository.findByEmail(request.getEmail()).ifPresent(existing -> {
+            if (Boolean.TRUE.equals(existing.getPhoneVerified())) {
+                throw new IllegalArgumentException("Email already exists");
+            }
+            userRepository.delete(existing);
+        });
 
         User user = User.builder()
                 .username(request.getUsername())
@@ -44,10 +58,26 @@ public class AuthService {
                 .phoneNumber(request.getPhoneNumber())
                 .role(User.Role.valueOf(request.getRole().name()))
                 .enabled(true)
+                .phoneVerified(false)
+                .emailVerified(false)
                 .build();
 
         user = userRepository.save(user);
-        return buildAuthResponse(user, createRefreshToken(user));
+
+        // Registration is not a session yet — phone verification is
+        // mandatory before login works, so kick off the OTP right away
+        // instead of waiting for a separate "send code" call.
+        otpService.sendOtp(user.getPhoneNumber(), OtpVerification.Channel.PHONE,
+                OtpVerification.Purpose.PHONE_VERIFICATION);
+
+        return RegisterResponse.builder()
+                .userId(user.getId())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .requiresPhoneVerification(true)
+                .message("Account created. Enter the code sent to your phone to finish signing in.")
+                .build();
     }
 
     @Transactional
@@ -58,8 +88,17 @@ public class AuthService {
         User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        refreshTokenRepository.findByUser(user).ifPresent(refreshTokenRepository::delete);
-        return buildAuthResponse(user, createRefreshToken(user));
+        if (!Boolean.TRUE.equals(user.getPhoneVerified())) {
+            // Never completed the one-time phone verification from
+            // registration (e.g. signup was interrupted) — finish that first.
+            throw new PhoneNotVerifiedException(user.getPhoneNumber());
+        }
+
+        // Password login is its own standalone method now — no follow-up OTP
+        // tacked on. OTP sign-in (Login.tsx's "OTP" tab / purpose=LOGIN) is
+        // the separate, genuinely passwordless alternative; it doesn't touch
+        // this path at all.
+        return issueTokensAfterVerification(user);
     }
 
     @Transactional
@@ -97,6 +136,19 @@ public class AuthService {
         return mapToUserDto(userRepository.save(user));
     }
 
+    /**
+     * Issues a fresh access + refresh token pair for a user who just proved
+     * ownership of their phone via OTP (called from OtpController right after
+     * PHONE_VERIFICATION or LOGIN succeeds) — same token-issuing path either
+     * way, so the account behaves identically afterward. Drops any existing
+     * refresh token first so repeated logins don't pile up stale ones.
+     */
+    @Transactional
+    public AuthResponse issueTokensAfterVerification(User user) {
+        refreshTokenRepository.findByUser(user).ifPresent(refreshTokenRepository::delete);
+        return buildAuthResponse(user, createRefreshToken(user));
+    }
+
     // ── helpers ───────────────────────────────────────────────────────────
 
     private AuthResponse buildAuthResponse(User user, String refreshToken) {
@@ -126,6 +178,8 @@ public class AuthService {
                 .phoneNumber(user.getPhoneNumber())
                 .avatarUrl(user.getAvatarUrl())
                 .role(user.getRole().name())
+                .phoneVerified(user.getPhoneVerified())
+                .emailVerified(user.getEmailVerified())
                 .createdAt(user.getCreatedAt())
                 .build();
     }

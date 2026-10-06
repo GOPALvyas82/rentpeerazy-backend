@@ -3,6 +3,7 @@ package com.rentpeeasy.backend.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,8 +24,16 @@ public class RegisterRequest {
     @Email
     private String email;
 
+    // Standard password policy — not just "any text": 8+ characters with at
+    // least one lowercase, one uppercase, one digit and one special
+    // character. Mirrored client-side in Register.tsx for instant feedback;
+    // this is the real enforcement point since the client check alone can
+    // be bypassed by calling the API directly.
     @NotBlank(message = "Password is required")
-    @Size(min = 6)
+    @Pattern(
+            regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$",
+            message = "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a special character"
+    )
     private String password;
 
     private String fullName;
