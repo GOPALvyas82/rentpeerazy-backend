@@ -45,7 +45,8 @@ public class SecurityConfig {
                         // Public
                         .requestMatchers("/api/auth/login", "/api/auth/register",
                                 "/api/auth/refresh", "/api/auth/test",
-                                "/api/auth/otp/send", "/api/auth/otp/verify").permitAll()
+                                "/api/auth/otp/send", "/api/auth/otp/verify",
+                                "/api/auth/otp/login/send").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/properties", "/api/properties/**","/api/locations/**").permitAll()
                         // Authenticated profile update

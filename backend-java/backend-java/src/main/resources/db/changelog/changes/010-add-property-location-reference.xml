@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet
+            id="010-add-property-location-sub-area-reference"
+            author="rentpeeasy">
+
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists
+                        tableName="properties"
+                        columnName="location_sub_area_id"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="properties">
+            <column
+                    name="location_sub_area_id"
+                    type="bigint"/>
+        </addColumn>
+
+        <addForeignKeyConstraint
+                baseTableName="properties"
+                baseColumnNames="location_sub_area_id"
+                referencedTableName="location_sub_areas"
+                referencedColumnNames="id"
+                constraintName="fk_property_location_sub_area"
+                onDelete="SET NULL"/>
+
+        <createIndex
+                tableName="properties"
+                indexName="idx_properties_location_sub_area">
+            <column name="location_sub_area_id"/>
+        </createIndex>
+
+    </changeSet>
+
+</databaseChangeLog>

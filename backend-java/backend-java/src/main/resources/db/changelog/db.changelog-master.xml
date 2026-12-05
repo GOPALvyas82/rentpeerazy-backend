@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <include file="db/changelog/changes/001-create-users-table.xml"/>
+    <include file="db/changelog/changes/002-create-properties-table.xml"/>
+    <include file="db/changelog/changes/003-create-favorites-table.xml"/>
+    <include file="db/changelog/changes/004-create-refresh-tokens-table.xml"/>
+    <include file="db/changelog/changes/005-create-indexes.xml"/>
+    <include file="db/changelog/changes/006-extend-users-table.xml"/>
+    <include file="db/changelog/changes/007-extend-properties-table.xml"/>
+    <include file="db/changelog/changes/008-fix-property-text-columns.xml"/>
+    <include file="db/changelog/changes/009-create-location-master.xml"/>
+    <include file="db/changelog/changes/010-add-property-location-reference.xml"/>
+    <include file="db/changelog/changes/011-add-otp-verification.xml"/>
+    <include file="db/changelog/changes/012-add-food-available-to-properties.xml"/>
+
+</databaseChangeLog>

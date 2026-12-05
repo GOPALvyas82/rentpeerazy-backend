@@ -147,6 +147,12 @@ public class Property {
     @Column(name = "pg_details", columnDefinition = "TEXT")
     private String pgDetails;
 
+    /** Tiffin/food service available — non-PG (flat/room) listings only;
+     *  PG listings already have their own mealsIncluded inside pgDetails. */
+    @Column(name = "food_available")
+    @Builder.Default
+    private Boolean foodAvailable = false;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -157,7 +163,7 @@ public class Property {
 
     // ── Enums ─────────────────────────────────────────────────────────────
     public enum PropertyType {
-        PG, ROOM, APARTMENT, FLAT, VILLA, COMMERCIAL
+        PG, ROOM, APARTMENT, FLAT, VILLA, COMMERCIAL, FLATMATES
     }
 
     public enum FurnishingType {

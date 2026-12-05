@@ -67,6 +67,9 @@ public class PropertyRequest {
     private String contactNumber;
     private String status;
 
+    /** Tiffin/food service available — non-PG listings only. */
+    private Boolean foodAvailable;
+
     // PG-specific details
     private PgDetailsRequest pgDetails;
 
@@ -81,6 +84,8 @@ public class PropertyRequest {
         private BigDecimal rentSingle;
         private BigDecimal rentDouble;
         private BigDecimal rentTriple;
+        private BigDecimal rentFour;
+        private BigDecimal rentDorm;
         private String noticePeriod;
         private Boolean attachedBathroom;
         private Boolean acRooms;

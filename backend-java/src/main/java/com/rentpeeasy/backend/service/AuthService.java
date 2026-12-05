@@ -101,6 +101,32 @@ public class AuthService {
         return issueTokensAfterVerification(user);
     }
 
+    /**
+     * Username-based entry point for the passwordless OTP login method —
+     * the person only ever types their username; this resolves it to the
+     * account's phone number and sends the LOGIN-purpose OTP there, same as
+     * if they'd typed the phone number directly. Mirrors login()'s own
+     * not-verified check so an unfinished signup gets routed the same way
+     * either method is used.
+     */
+    @Transactional
+    public LoginOtpSendResponse sendLoginOtp(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("No account found for username " + username));
+
+        if (!Boolean.TRUE.equals(user.getPhoneVerified())) {
+            throw new PhoneNotVerifiedException(user.getPhoneNumber());
+        }
+
+        otpService.sendOtp(user.getPhoneNumber(), OtpVerification.Channel.PHONE, OtpVerification.Purpose.LOGIN);
+
+        return LoginOtpSendResponse.builder()
+                .identifier(user.getPhoneNumber())
+                .maskedIdentifier(maskPhone(user.getPhoneNumber()))
+                .message("Code sent.")
+                .build();
+    }
+
     @Transactional
     public AuthResponse refreshToken(RefreshTokenRequest request) {
         RefreshToken rt = refreshTokenRepository.findByToken(request.getRefreshToken())
@@ -167,6 +193,14 @@ public class AuthService {
                 .expiryDate(Instant.now().plusMillis(86_400_000))
                 .build();
         return refreshTokenRepository.save(rt).getToken();
+    }
+
+    /** "8899889988" → "••••••9988" — keeps the last 4 digits visible so the
+     *  person can recognize their own number without it being fully shown. */
+    private String maskPhone(String phone) {
+        if (phone == null || phone.length() <= 4) return phone;
+        String lastFour = phone.substring(phone.length() - 4);
+        return "•".repeat(phone.length() - 4) + lastFour;
     }
 
     public UserDto mapToUserDto(User user) {

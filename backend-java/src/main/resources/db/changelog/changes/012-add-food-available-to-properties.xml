@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!-- Tiffin/food service flag for non-PG (flat/room) listings. PG listings
+         already have mealsIncluded inside their pgDetails JSON blob — this is
+         the equivalent for everyone else. defaultValueBoolean backfills every
+         existing row to false (no behavior change for listings posted before
+         this column existed). -->
+    <changeSet id="012-add-food-available-to-properties" author="rentpeeasy">
+        <addColumn tableName="properties">
+            <column name="food_available" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

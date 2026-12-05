@@ -1,0 +1,678 @@
+id,area_id,name,enabled
+101001,101,Agarwal Farm,true
+101002,101,SFS Colony (Sector 1),true
+101003,101,Sector 2,true
+101004,101,Sector 3,true
+101005,101,Sector 4,true
+101006,101,Sector 5,true
+101007,101,Sector 6,true
+101008,101,Sector 7,true
+101009,101,Sector 9,true
+101010,101,VT Road,true
+101011,101,Madhyam Marg,true
+101012,101,Rajat Path,true
+101013,101,Swarn Path,true
+101014,101,Shipra Path,true
+101015,101,Patel Marg,true
+101016,101,Varun Path,true
+101017,101,Meera Marg,true
+101018,101,Vijay Path,true
+101019,101,Bhrigu Path,true
+101020,101,Dwarkadas Park / Thadi Market,true
+101021,101,Mansarovar Metro Station,true
+101022,101,RIICO Mansarovar,true
+102001,102,Muhana Mandi,true
+102002,102,Muhana Gaon,true
+102003,102,Muhana Road,true
+102004,102,Muhana Extension,true
+102005,102,Muhana RIICO Area,true
+102006,102,Muhana Krishi Upaj Mandi Area,true
+102007,102,Iskcon Road,true
+102008,102,Kesar Chauraha,true
+102009,102,Patel Nagar,true
+102010,102,Shriram Vihar,true
+102011,102,Shiv Vihar,true
+102012,102,Govindpura Colony,true
+102013,102,Green Park,true
+102014,102,Balaji Vihar,true
+102015,102,Krishna Vihar,true
+102016,102,Radha Vihar,true
+102017,102,Rameshwaram Colony,true
+102018,102,Shyam Vihar,true
+102019,102,Kisan Colony,true
+102020,102,Mahadev Nagar,true
+102021,102,Mahima Panorama Area,true
+102022,102,Mahima Nirvana Area,true
+102023,102,Vatika Road Junction,true
+102024,102,Diggi Malpura Road,true
+102025,102,Ring Road Muhana,true
+102026,102,Muhana Bus Stand Area,true
+102027,102,Jain Vihar,true
+102028,102,Shree Nath Vihar,true
+102029,102,Mahalakshmi Nagar,true
+102030,102,Muhana South Extension,true
+107001,107,Jagatpura Main,true
+107002,107,Mahal Road,true
+107003,107,Akshay Patra Circle,true
+107004,107,SKIT Road,true
+107005,107,VIT Road,true
+107006,107,Gyan Vihar Road,true
+107007,107,Jagatpura Railway Station Area,true
+107008,107,Goner Road (Jagatpura Stretch),true
+107009,107,Ashadeep Green Avenue,true
+107010,107,Jagan Vihar,true
+107011,107,Brij Vihar Colony,true
+107012,107,Vishvavidyalaya Nagar,true
+107013,107,Shakuntalam Colony,true
+107014,107,Central Spine,true
+107015,107,NRI Circle,true
+107017,107,Central Spine (Jagatpura),true
+108001,108,Ramnagariya Main,true
+108002,108,Ramnagariya Vistar Scheme,true
+108003,108,Ramnagariya A Block,true
+108004,108,Ramnagariya B Block,true
+108005,108,Ramnagariya C Block,true
+108006,108,Ramnagariya Village,true
+108007,108,Ramnagariya Police Station Area,true
+108008,108,Ramnagariya Bus Stand Area,true
+108009,108,Gyan Vihar Marg,true
+108010,108,VIT Marg,true
+108011,108,NRI Colony Marg,true
+108012,108,Shiv Shakti Marg,true
+108013,108,Keshar Vihar,true
+108014,108,Shivam Nagar,true
+108015,108,JDA Colony,true
+109001,109,Malviya Nagar Main,true
+109002,109,Sector 1,true
+109003,109,Sector 2,true
+109004,109,Sector 3,true
+109005,109,Sector 4,true
+109006,109,Sector 5,true
+109007,109,Sector 6,true
+109008,109,Sector 7,true
+109009,109,Sector 8,true
+109010,109,Sector 9,true
+109011,109,Sector 10,true
+109012,109,Sector 14,true
+109013,109,Gaurav Tower (GT),true
+109014,109,Calgiri Marg,true
+109015,109,Jawahar Circle,true
+109016,109,Apex Circle,true
+109017,109,Siddharth Nagar,true
+109018,109,Satkar Shopping Centre,true
+109019,109,Malviya Nagar Industrial Area,true
+110001,110,Durgapura Main,true
+110002,110,Mahaveer Nagar,true
+110003,110,Maharani Farm,true
+110004,110,Income Tax Colony,true
+110005,110,Chandrakala Colony,true
+110006,110,Jai Jawan Colony,true
+110007,110,Surya Nagar,true
+110008,110,Durgapura Railway Station Area,true
+110009,110,Durgapura Railway Colony,true
+110010,110,Jaipur International Airport Area (Durgapura Side),true
+110011,110,Jawahar Circle,true
+110012,110,Gokul Vatika,true
+110013,110,Tonk Road (Durgapura Stretch),true
+110014,110,Jaipuria Hospital Area,true
+110015,110,Mahaveer Nagar Extension,true
+111001,111,Gopalpura Main,true
+111002,111,Gopalpura Bypass,true
+111003,111,Gopalpura Mode,true
+111004,111,Mahesh Nagar,true
+111005,111,Shri Gopal Nagar,true
+111006,111,Chhayadip Nagar,true
+111007,111,Dayal Nagar,true
+111008,111,Agrasen Nagar,true
+111009,111,Kartarpura,true
+111010,111,Roop Nagar,true
+111011,111,Industrial Area (Gopalpura),true
+111012,111,Riddhi Siddhi Chauraha,true
+111013,111,80 Feet Road,true
+111014,111,Mahesh Nagar Phatak,true
+112001,112,Mahesh Nagar Main,true
+112002,112,Mahesh Nagar Extension,true
+112003,112,Mahesh Nagar Phatak,true
+112004,112,80 Feet Road,true
+112005,112,Kartarpura Phatak,true
+112006,112,Kartarpura Industrial Area,true
+112007,112,Triveni Chauraha,true
+112008,112,Maya Devi Hospital Area,true
+112009,112,Riddhi Siddhi Circle,true
+112010,112,Roop Vihar Colony,true
+112011,112,Mahesh Nagar Railway Crossing,true
+112012,112,Mahesh Nagar East,true
+112013,112,Mahesh Nagar West,true
+113001,113,Shyam Nagar Main,true
+113002,113,Janpath,true
+113003,113,Rani Sati Nagar,true
+113004,113,Vivek Vihar,true
+113005,113,Shyam Nagar Metro Station Area,true
+113006,113,Laxman Colony,true
+113007,113,Shiv Shakti Nagar,true
+113008,113,Sanjivani Hospital Area,true
+113009,113,Dana Pani Area,true
+113010,113,New Aatish Market Metro Area,true
+114001,114,Nirman Nagar Main,true
+114002,114,AB Block,true
+114003,114,C Block,true
+114004,114,D Block,true
+114005,114,Janpath,true
+114006,114,King's Road,true
+114007,114,Parshwanath Colony,true
+114008,114,Vrindavan Vihar,true
+114009,114,Gautam Marg,true
+114010,114,Asopa Hospital Area,true
+114011,114,Chhabra Restaurant Area,true
+114012,114,Shyam Nagar Police Station Area,true
+115001,115,Sodala Main,true
+115002,115,Ram Nagar,true
+115003,115,Ram Nagar Extension,true
+115004,115,Devi Nagar,true
+115005,115,Shiv Colony,true
+115006,115,Gayatri Nagar,true
+115007,115,Sodala Metro Station Area,true
+115008,115,Ram Nagar Metro Station Area,true
+115009,115,Ajmer Road (Sodala Stretch),true
+115010,115,ESI Hospital Area,true
+115011,115,Sodala Railway Crossing,true
+115012,115,Hathroi Extension (Sodala Side),true
+116001,116,Civil Lines Main,true
+116002,116,Civil Lines Metro Station Area,true
+116003,116,Jacob Road,true
+116004,116,Bhawani Singh Road,true
+116005,116,Hawa Sadak,true
+116006,116,Hari Marg,true
+116007,116,Madrampura,true
+116008,116,Nandpuri,true
+116009,116,Jamna Nagar,true
+116010,116,Mahapura Colony,true
+116011,116,Civil Lines Railway Overbridge (ROB) Area,true
+116012,116,Raj Bhawan Area,true
+117001,117,C-Scheme Main,true
+117002,117,Ashok Marg,true
+117003,117,Bhagwan Das Road,true
+117004,117,Tilak Marg,true
+117005,117,Prithviraj Road,true
+117006,117,Statue Circle,true
+117007,117,Central Park Area,true
+117008,117,Panch Batti,true
+117009,117,Government Press Circle,true
+117010,117,Raj Mandir Area,true
+117011,117,Bhagat Vatika,true
+117012,117,Kachnar Apartments Area,true
+118001,118,Lal Kothi Main,true
+118002,118,Jyoti Nagar,true
+118003,118,Vidhayak Nagar,true
+118004,118,Imli Phatak,true
+118005,118,Lal Kothi Sabzi Mandi Area,true
+118006,118,High Court Circle,true
+118007,118,Vidyut Bhawan Area,true
+118008,118,Secretariat Area,true
+118009,118,Nehru Garden Area,true
+118010,118,Sahkar Marg,true
+118011,118,Tonk Road (Lal Kothi Stretch),true
+118012,118,Apex Mall Area,true
+119001,119,Bapu Nagar Main,true
+119002,119,Janta Store Circle,true
+119003,119,Moti Marg,true
+119004,119,Pareek Marg,true
+119005,119,Mahatma Gandhi Road (Bapu Nagar Stretch),true
+119006,119,Sawai Ram Singh Road (Bapu Nagar Stretch),true
+119007,119,University Marg,true
+119008,119,SDMH Hospital Area,true
+119009,119,Gandhi Nagar Police Station Area,true
+119010,119,Rajasthan University Gate Area,true
+119011,119,Vivekanand Garden Area,true
+119012,119,Chitragupta Udyan Area,true
+120001,120,Raja Park Main,true
+120002,120,Panchwati Circle,true
+120003,120,Ram Gali No. 1,true
+120004,120,Ram Gali No. 2,true
+120005,120,Ram Gali No. 3,true
+120006,120,Ram Gali No. 4,true
+120007,120,Ram Gali No. 5,true
+120008,120,Ram Gali No. 6,true
+120009,120,Ram Gali No. 7,true
+120010,120,Guru Nanak Pura,true
+120011,120,AC Market,true
+120012,120,Raja Park Main Road,true
+120013,120,Govind Marg (Raja Park Stretch),true
+120014,120,Pink Square Mall Area,true
+121001,121,Jawahar Nagar Main,true
+121002,121,Jawahar Nagar Colony,true
+121003,121,Jawahar Lal Nehru Marg (Jawahar Nagar Stretch),true
+121004,121,Jawahar Nagar Sector 1,true
+121005,121,Jawahar Nagar Sector 2,true
+121006,121,Jawahar Nagar Sector 3,true
+121007,121,Jawahar Nagar Sector 4,true
+121008,121,Jawahar Circle Garden Area (Jawahar Nagar Park Area),true
+121009,121,Gurunanakpura,true
+121010,121,New Light Colony,true
+122001,122,Adarsh Nagar Main,true
+122002,122,Frontier Colony,true
+122003,122,Anand Puri,true
+122004,122,Kailash Puri,true
+122005,122,Bees Dukan Area,true
+122006,122,Ashok Chowk,true
+122007,122,Gangawal Park,true
+122008,122,Moti Doongri Road (Adarsh Nagar Stretch),true
+122009,122,JLN Marg (Adarsh Nagar Stretch),true
+122010,122,Saket Colony,true
+122011,122,Govind Marg (Adarsh Nagar Stretch),true
+122012,122,Adarsh Nagar Police Station Area,true
+123001,123,MI Road Main,true
+123002,123,Panch Batti,true
+123003,123,Ganpati Plaza,true
+123004,123,Chameliwala Market,true
+123005,123,Raj Mandir Cinema Area,true
+123006,123,GPO Circle,true
+123007,123,Ajmeri Gate (MI Road Side),true
+123008,123,Sanganeri Gate (MI Road Side),true
+123009,123,All India Radio Area,true
+123010,123,Rajasthali Emporium Area,true
+123011,123,Niros Restaurant Area,true
+123012,123,Government Hostel Area,true
+124001,124,Bani Park Main,true
+124002,124,Sindhi Colony,true
+124003,124,Sen Colony,true
+124004,124,Hathi Babu Marg,true
+124005,124,Madho Singh Road,true
+124006,124,Meera Marg,true
+124007,124,Todarmal Marg,true
+124008,124,Shiv Marg,true
+124009,124,Kabir Marg,true
+124010,124,Collectorate Circle Area,true
+124011,124,Pital Factory Area,true
+124012,124,Crystal Mall Area,true
+125001,125,Sindhi Camp Main,true
+125002,125,Sindhi Camp Bus Stand,true
+125003,125,Station Road (Sindhi Camp Stretch),true
+125004,125,Polo Victory Circle,true
+125005,125,Mayank Cinema Area,true
+125006,125,GPO Circle,true
+125007,125,Khasa Kothi Circle,true
+125008,125,Jaipur Bus Terminal Area,true
+125009,125,Police Station Sindhi Camp Area,true
+125010,125,Rawat Misthan Bhandar Area,true
+126001,126,Station Road Main,true
+126002,126,Jaipur Junction Railway Station,true
+126003,126,Railway Station Area,true
+126004,126,Polo Victory Circle,true
+126005,126,Hotel Khasa Kothi Area,true
+126006,126,Parivahan Nagar Bus Booking Area,true
+126007,126,Station Road Market,true
+126008,126,Railway Parcel Office Area,true
+126009,126,Railway Colony (Station Side),true
+126010,126,Platform No. 1 Entry Area,true
+126011,126,Reservation Office Area,true
+126012,126,Ganpati Plaza Link Road,true
+127001,127,Hasanpura Main,true
+127002,127,Hasanpura A,true
+127003,127,Hasanpura B,true
+127004,127,Hasanpura C,true
+127005,127,Hasanpura Road,true
+127006,127,Hasanpura Pulia,true
+127007,127,Hasanpura Flyover Area,true
+127008,127,Kamla Nehru Nagar,true
+127009,127,Rojgareshwar Mandir Area,true
+127010,127,Bheru Ji Mandir Area,true
+127011,127,ESI Dispensary Area,true
+127012,127,NH-48 Service Road (Hasanpura Side),true
+128001,128,Gopalbari Main,true
+128002,128,Gopal Bari Lane,true
+128003,128,Khasa Kothi Flyover Area,true
+128004,128,Hathroi Fort Area,true
+128005,128,Hari Kishan Somani Marg,true
+128006,128,Sanjay Marg,true
+128007,128,Ram Mandir Road,true
+128008,128,Church Road,true
+128009,128,Railway Power House Area,true
+128010,128,Ajmer Bridge Area,true
+128011,128,Hotel Jaipur Inn Area,true
+128012,128,Radisson Hotel Area,true
+129001,129,Vaishali Nagar Main,true
+129002,129,Amrapali Circle,true
+129003,129,Chitrakoot,true
+129004,129,Chitrakoot Stadium Area,true
+129005,129,Gandhi Path,true
+129006,129,Vaishali Marg,true
+129007,129,Queens Road,true
+129008,129,Gautam Marg,true
+129009,129,Nursery Circle,true
+129010,129,National Handloom Area,true
+129011,129,Mall of Jaipur Area,true
+129012,129,Ganga Sagar Scheme,true
+129013,129,Nemi Nagar,true
+129014,129,Officers Campus Colony,true
+129015,129,Hanuman Nagar Extension,true
+130001,130,Chitrakoot Main,true
+130002,130,Chitrakoot Scheme,true
+130003,130,Chitrakoot Stadium Area,true
+130004,130,Tagore Nagar,true
+130005,130,Vidyut Nagar,true
+130006,130,Shalimar Bagh,true
+130007,130,Heerapura Power House Area,true
+130008,130,Ajmer Road (Chitrakoot Stretch),true
+130009,130,Akshardham Circle,true
+130010,130,Chitrakoot Market,true
+130011,130,Vidyut Nagar A,true
+130012,130,Vidyut Nagar B,true
+130013,130,Chitrakoot Sector 1,true
+130014,130,Chitrakoot Sector 2,true
+131001,131,Panchyawala Main,true
+131002,131,Panchyawala Village,true
+131003,131,Sunder Nagar,true
+131004,131,Ramlila Vatika,true
+131005,131,Maa Hinglaj Nagar,true
+131006,131,Panchyawala Bus Stand Area,true
+131007,131,Panchyawala Market,true
+131008,131,200 Feet Bypass (Panchyawala Stretch),true
+131009,131,Panchyawala Link Road,true
+131010,131,Panchyawala School Area,true
+131011,131,Panchyawala Gaushala Area,true
+131012,131,Panchyawala Chauraha,true
+132001,132,Sirsi Road Main,true
+132002,132,Sirsi Village,true
+132003,132,Meenawala,true
+132004,132,Meenawala Bus Stand Area,true
+132005,132,Roshan Nagar,true
+132006,132,Shekhawat Colony,true
+132007,132,Radha Vihar Colony,true
+132008,132,Gulmohar Garden Area,true
+132009,132,Maharshi Arvind University Area,true
+132010,132,Dhanka Road Junction,true
+132011,132,200 Feet Bypass Junction (Sirsi Side),true
+132012,132,Bindayaka Link Road,true
+133001,133,Patrakar Colony Main,true
+133002,133,Patrakar Colony East,true
+133003,133,Patrakar Colony West,true
+133004,133,Patrakar Enclave,true
+133005,133,Shanti Niketan Colony,true
+133006,133,Kalyan Colony,true
+133007,133,Shree Vihar,true
+133008,133,Raghunath Vihar,true
+133009,133,Ganesh Vihar,true
+133010,133,Shiv Vihar,true
+133011,133,Krishna Vihar,true
+133012,133,Saraswati Vihar,true
+134001,134,Chandpole Main,true
+134002,134,Chandpole Bazar,true
+134003,134,Topkhana Desh,true
+134004,134,Topkhana Hazuri,true
+134005,134,Purani Basti (Chandpole Side),true
+134006,134,Indra Bazar (Chandpole Side),true
+134007,134,Khajane Walon Ka Rasta,true
+134008,134,Nahargarh Road (Chandpole Side),true
+134009,134,Choti Chaupar (Chandpole Side),true
+134010,134,Sanjay Circle Area,true
+135001,135,Johari Bazar Main,true
+135002,135,Haldiyon Ka Rasta,true
+135003,135,Gopal Ji Ka Rasta,true
+135004,135,Mani Ram Ji Ki Kothi Ka Rasta,true
+135005,135,Purohit Ji Ka Katla,true
+135006,135,Johariyon Ka Rasta,true
+135007,135,Ghee Walon Ka Rasta,true
+135008,135,Badi Chaupar (Johari Bazar Side),true
+135009,135,Manak Chowk,true
+135010,135,Nataniyon Ka Rasta,true
+136001,136,Kishanpole Main,true
+136002,136,Kishanpole Bazar,true
+136003,136,Patwon Ka Rasta,true
+136004,136,Khazane Walon Ka Rasta (Kishanpole Side),true
+136005,136,Choti Chaupar (Kishanpole Side),true
+136006,136,Purani Basti (Kishanpole Side),true
+136007,136,Bordi Ka Rasta,true
+136008,136,Thatheron Ka Rasta,true
+136009,136,Khejron Ka Rasta,true
+136010,136,Kishanpole Gate Area,true
+137001,137,Transport Nagar Main,true
+137002,137,Transport Nagar Scheme,true
+137003,137,Transport Nagar Phase 1,true
+137004,137,Transport Nagar Phase 2,true
+137005,137,Truck Terminal Area,true
+137006,137,Warehouse Zone,true
+137007,137,Godown Area,true
+137008,137,Commercial Block,true
+137009,137,Transport Association Area,true
+137010,137,Goods Carrier Zone,true
+138001,138,Agra Road Main,true
+138002,138,Jamdoli,true
+138003,138,Paldi Meena,true
+138004,138,Kanota,true
+138005,138,Bassi Road Junction,true
+138006,138,Agra Road Industrial Area,true
+138007,138,Keshopura Meena,true
+138008,138,Jamdoli Housing Board,true
+138009,138,Paldi Meena Extension,true
+138010,138,Kanota Extension,true
+139001,139,Amer Road Main,true
+139002,139,Brahampuri,true
+139003,139,Govind Nagar,true
+139004,139,Govind Nagar East,true
+139005,139,Govind Nagar West,true
+139006,139,Kanwar Nagar,true
+139007,139,Jal Mahal Area,true
+139008,139,Delhi Road Junction,true
+139009,139,Char Darwaza,true
+139010,139,Shankar Nagar,true
+140001,140,Amer Main,true
+140002,140,Amer Town,true
+140003,140,Devisinghpura,true
+140004,140,Pila Ki Talai,true
+140005,140,Kunda,true
+140006,140,Sagar Road Area,true
+140007,140,Jaleb Chowk,true
+140008,140,Maota,true
+140009,140,Kukas Link Area,true
+140010,140,Amer Bus Stand Area,true
+141001,141,Vidhyadhar Nagar Main,true
+141002,141,Sector 1,true
+141003,141,Sector 2,true
+141004,141,Sector 3,true
+141005,141,Sector 4,true
+141006,141,Sector 5,true
+141007,141,Sector 6,true
+141008,141,Sector 7,true
+141009,141,Central Spine,true
+141010,141,Alka Cinema Area,true
+142001,142,Murlipura Main,true
+142002,142,Murlipura Scheme,true
+142003,142,Murlipura Housing Board,true
+142004,142,Murlipura Sector 1,true
+142005,142,Murlipura Sector 2,true
+142006,142,Murlipura Sector 3,true
+142007,142,Murlipura Extension,true
+142008,142,Shanti Nagar,true
+142009,142,Raghunathpuri,true
+142010,142,Shree Ram Nagar,true
+143001,143,Jhotwara Main,true
+143002,143,Jhotwara Industrial Area,true
+143003,143,Shankar Vihar,true
+143004,143,Laxmi Nagar,true
+143005,143,Govindpura,true
+143006,143,Shivpuri Colony,true
+143007,143,Ganesh Nagar,true
+143008,143,Raghunathpuri,true
+143009,143,Kanta Chouraha Area,true
+143010,143,Ram Nagar,true
+144001,144,Kalwar Road Main,true
+144002,144,Govindpura,true
+144003,144,Shiv Vihar,true
+144004,144,Shyam Vihar,true
+144005,144,Manglam City,true
+144006,144,Anand Lok,true
+144007,144,Gokulpura,true
+144008,144,Laxmi Nagar,true
+144009,144,Balaji Vihar,true
+144010,144,Ram Nagar,true
+145001,145,Khatipura Main,true
+145002,145,Khatipura Road,true
+145003,145,Premjeet Nagar,true
+145004,145,Chand Bihari Nagar,true
+145005,145,Hanuman Nagar Extension,true
+145006,145,Jaswant Nagar,true
+145007,145,Nityanand Nagar,true
+145008,145,Shanti Nagar,true
+145009,145,Shri Ram Nagar,true
+145010,145,Khatipura Village,true
+146001,146,Gandhi Path Main,true
+146002,146,Gandhi Path West,true
+146003,146,Gandhi Path East,true
+146004,146,Anand Nagar,true
+146005,146,Girnar Colony,true
+146006,146,Giriraj Nagar,true
+146007,146,Shyam Nagar Extension,true
+146008,146,Royal City,true
+146009,146,Manglam Residency,true
+146010,146,Gandhi Path Extension,true
+147001,147,Kanakpura Main,true
+147002,147,Kanakpura Village,true
+147003,147,Shriram Nagar,true
+147004,147,Rajendra Nagar Extension,true
+147005,147,Govind Vihar,true
+147006,147,Brijlalpura Extension (Kanakpura Side),true
+147007,147,Shubham Enclave,true
+147008,147,Keshav Vihar,true
+147009,147,Anand Vihar,true
+147010,147,Kanak Vihar,true
+148001,148,Heerapura Main,true
+148002,148,Heerapura Village,true
+148003,148,Heerapura Power House Area,true
+148004,148,Shubhashish Geeta Phase,true
+148005,148,Mangyawas,true
+148006,148,Mangyawas Extension,true
+148007,148,Anand Nagar (Heerapura Side),true
+148008,148,Heerapura Residential Scheme,true
+148009,148,Mahadev Nagar,true
+148010,148,Shyam Enclave,true
+149001,149,Bhankrota Main,true
+149002,149,Bhankrota Village,true
+149003,149,Mahaveer Nagar,true
+149004,149,Shiv Nagar,true
+149005,149,Shyam Nagar Extension (Bhankrota Side),true
+149006,149,Ganesh Vihar,true
+149007,149,Shree Ram Nagar,true
+149008,149,Bhankrota Residential Scheme,true
+149009,149,Green City,true
+149010,149,Sita Vihar,true
+150001,150,Mahapura Main,true
+150002,150,Mahapura Village,true
+150003,150,Omaxe City,true
+150004,150,Vatika City,true
+150005,150,Mahapura Extension,true
+150006,150,Shubham Enclave,true
+150007,150,Mahapura Residential Scheme,true
+150008,150,Shree Vihar,true
+150009,150,Ganesh Vihar,true
+150010,150,Green Meadows,true
+151001,151,Ajmer Road Main,true
+151002,151,Sodala Extension (Ajmer Road Side),true
+151003,151,Bhakrota Extension,true
+151004,151,Heerapura Extension,true
+151005,151,RIICO Industrial Pocket,true
+151006,151,Mahapura Link Area,true
+151007,151,Keshopura,true
+151008,151,Gajsinghpura,true
+151009,151,Shriram Nagar (Ajmer Road Side),true
+151010,151,Patel Nagar (Ajmer Road Side),true
+152001,152,Vidhyut Nagar Main,true
+152002,152,Vidhyut Nagar A,true
+152003,152,Vidhyut Nagar B,true
+152004,152,Vidhyut Nagar C,true
+152005,152,Vidhyut Nagar Extension,true
+152006,152,Janakpuri,true
+152007,152,Shanti Nagar,true
+152008,152,Hari Nagar,true
+152009,152,Shyam Vihar,true
+152010,152,Laxmi Nagar,true
+153001,153,Narayan Vihar Main,true
+153002,153,Narayan Vihar Phase 1,true
+153003,153,Narayan Vihar Phase 2,true
+153004,153,Narayan Vihar Phase 3,true
+153005,153,Narayan Vihar Extension,true
+153006,153,Shree Narayan Nagar,true
+153007,153,Manglam Residency,true
+153008,153,Shyam Enclave,true
+153009,153,Ganesh Vihar,true
+153010,153,Green Park Colony,true
+154001,154,Barkat Nagar Main,true
+154002,154,Barkat Nagar East,true
+154003,154,Barkat Nagar West,true
+154004,154,Barkat Nagar Extension,true
+154005,154,Mahesh Colony,true
+154006,154,Shanti Path Colony,true
+154007,154,Ambedkar Nagar,true
+154008,154,Vivek Vihar,true
+154009,154,Shree Colony,true
+154010,154,Kailashpuri Colony,true
+155001,155,Triveni Nagar Main,true
+155002,155,Triveni Nagar East,true
+155003,155,Triveni Nagar West,true
+155004,155,Triveni Nagar Extension,true
+155005,155,Mahavir Nagar,true
+155006,155,Arjun Nagar,true
+155007,155,Shiv Nagar,true
+155008,155,Gopalpura Extension,true
+155009,155,Shri Gopal Nagar,true
+155010,155,Devi Nagar (Triveni Side),true
+156001,156,Airport Area Main,true
+156002,156,Sanganer Airport Zone,true
+156003,156,Airport Enclave,true
+156004,156,Airport Residential Colony,true
+156005,156,Sangster Residency,true
+156006,156,Airport Staff Colony,true
+156007,156,Airport Cargo Area,true
+156008,156,Airport Extension,true
+156009,156,Airport Housing Colony,true
+156010,156,Airport Service Area,true
+157001,157,Govindpura Main,true
+157002,157,Govindpura Village,true
+157003,157,Govindpura Extension,true
+157004,157,Shree Govind Nagar,true
+157005,157,Laxmi Nagar,true
+157006,157,Shiv Vihar,true
+157007,157,Ganesh Vihar,true
+157008,157,Shyam Vihar,true
+157009,157,Ram Nagar,true
+157010,157,Green Park Colony,true
+158001,158,Kardhani Main,true
+158002,158,Kardhani Village,true
+158003,158,Kardhani Extension,true
+158004,158,Narsingh Vihar,true
+158005,158,Shiv Vihar,true
+158006,158,Ganesh Nagar,true
+158007,158,Shree Ram Nagar,true
+158008,158,Green Park,true
+158009,158,Kalyan Vihar,true
+158010,158,Shyam Enclave,true
+159001,159,Harmada Main,true
+159002,159,Harmada Village,true
+159003,159,Harmada Extension,true
+159004,159,Anand Vihar,true
+159005,159,Shree Ram Vihar,true
+159006,159,Ganesh Nagar,true
+159007,159,Shyam Nagar,true
+159008,159,Green City,true
+159009,159,Krishna Vihar,true
+159010,159,Nindar Extension,true
+160001,160,VKI Main,true
+160002,160,VKI Road No. 1–5,true
+160003,160,VKI Road No. 6–9,true
+160004,160,VKI Road No. 10–14,true
+160005,160,VKI Road No. 15–17,true
+160006,160,VKI Industrial Estate,true
+160007,160,VKI Phase I,true
+160008,160,VKI Phase II,true
+160009,160,VKI Phase III,true
+160010,160,VKI Phase IV,true
+161001,161,New Sanganer Road Main,true
+161002,161,Vivek Vihar,true
+161003,161,Shyam Nagar Extension (New Sanganer Road Side),true
+161004,161,Devi Nagar Extension,true
+161005,161,Gurjar Ki Thadi,true
+161006,161,Kiran Path Junction Area,true
+161007,161,Mansarovar Extension (NSR Side),true
+161008,161,Ram Nagar Extension,true
+161009,161,Patel Nagar (NSR Side),true
+161010,161,New Sanganer Road Extension,true

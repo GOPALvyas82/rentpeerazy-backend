@@ -1,0 +1,40 @@
+# Gradle build outputs
+.gradle/
+build/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+README.md
+QUICKSTART.md
+PROJECT_SUMMARY.md
+ARCHITECTURE.md
+DOCKER_VS_LOCAL.md
+LOCAL_DEVELOPMENT.md
+WINDOWS_SETUP.md
+
+# Scripts
+*.sh
+*.bat
+
+# Gradle wrapper (not needed with gradle image)
+gradle/
+gradlew
+gradlew.bat
+
+# Test outputs
+src/test/
+
+# Environment
+.env.local
+*.log

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!-- defaultValueBoolean="true" backfills every existing row as already
+         verified, so current users are grandfathered in and never get
+         locked out by this feature. New registrations override this to
+         false explicitly in application code (see AuthService.register). -->
+    <changeSet id="011-add-phone-verified-to-users" author="rentpeeasy">
+        <addColumn tableName="users">
+            <column name="phone_verified" type="boolean" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="011-add-email-verified-to-users" author="rentpeeasy">
+        <addColumn tableName="users">
+            <column name="email_verified" type="boolean" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="011-create-otp-verifications-table" author="rentpeeasy">
+        <createTable tableName="otp_verifications">
+            <column name="id" type="uuid">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="identifier" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="channel" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="purpose" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="code_hash" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attempts" type="int" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="consumed" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="011-index-otp-lookup" author="rentpeeasy">
+        <createIndex indexName="idx_otp_identifier_channel_purpose" tableName="otp_verifications">
+            <column name="identifier"/>
+            <column name="channel"/>
+            <column name="purpose"/>
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

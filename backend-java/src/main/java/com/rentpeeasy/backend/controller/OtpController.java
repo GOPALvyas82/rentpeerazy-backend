@@ -1,6 +1,8 @@
 package com.rentpeeasy.backend.controller;
 
 import com.rentpeeasy.backend.dto.AuthResponse;
+import com.rentpeeasy.backend.dto.LoginOtpSendRequest;
+import com.rentpeeasy.backend.dto.LoginOtpSendResponse;
 import com.rentpeeasy.backend.dto.OtpSendRequest;
 import com.rentpeeasy.backend.dto.OtpVerifyRequest;
 import com.rentpeeasy.backend.dto.OtpVerifyResponse;
@@ -37,6 +39,16 @@ public class OtpController {
                         .message("Verification code sent.")
                         .build()
         );
+    }
+
+    /**
+     * Passwordless login, by username — no phone number typed here. Looks up
+     * the account's own phone number and sends the LOGIN-purpose OTP there;
+     * the frontend carries the returned `identifier` forward to /verify.
+     */
+    @PostMapping("/login/send")
+    public ResponseEntity<LoginOtpSendResponse> sendForLogin(@Valid @RequestBody LoginOtpSendRequest request) {
+        return ResponseEntity.ok(authService.sendLoginOtp(request.getUsername()));
     }
 
     @PostMapping("/verify")

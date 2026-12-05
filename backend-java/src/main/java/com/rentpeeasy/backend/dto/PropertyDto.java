@@ -54,6 +54,7 @@ public class PropertyDto {
     private String ownerName;
     private String contactNumber;
     private String status;
+    private Boolean foodAvailable;
     private String pgDetails;   // raw JSON — frontend parses
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

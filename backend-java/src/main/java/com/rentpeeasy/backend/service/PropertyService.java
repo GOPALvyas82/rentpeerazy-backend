@@ -825,6 +825,10 @@ public class PropertyService {
 
         property.setContactNumber(req.getContactNumber());
 
+        property.setFoodAvailable(
+                Boolean.TRUE.equals(req.getFoodAvailable())
+        );
+
         if (req.getStatus() != null) {
             property.setStatus(req.getStatus());
         }
@@ -950,6 +954,7 @@ public class PropertyService {
                 .ownerName(ownerName)
                 .contactNumber(property.getContactNumber())
                 .status(property.getStatus())
+                .foodAvailable(property.getFoodAvailable())
                 .pgDetails(property.getPgDetails())
                 .createdAt(property.getCreatedAt())
                 .updatedAt(property.getUpdatedAt())

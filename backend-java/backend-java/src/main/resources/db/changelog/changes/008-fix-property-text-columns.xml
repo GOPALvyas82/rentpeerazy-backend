@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="008-fix-property-text-columns" author="rentpeeasy">
+
+        <modifyDataType
+                tableName="properties"
+                columnName="city"
+                newDataType="varchar(100)"/>
+
+        <modifyDataType
+                tableName="properties"
+                columnName="locality"
+                newDataType="varchar(150)"/>
+
+        <modifyDataType
+                tableName="properties"
+                columnName="title"
+                newDataType="varchar(255)"/>
+
+        <modifyDataType
+                tableName="properties"
+                columnName="landmark"
+                newDataType="varchar(200)"/>
+
+        <modifyDataType
+                tableName="properties"
+                columnName="furnishing"
+                newDataType="varchar(50)"/>
+
+        <modifyDataType
+                tableName="properties"
+                columnName="parking"
+                newDataType="varchar(50)"/>
+
+        <modifyDataType
+                tableName="properties"
+                columnName="property_age"
+                newDataType="varchar(50)"/>
+
+    </changeSet>
+
+</databaseChangeLog>

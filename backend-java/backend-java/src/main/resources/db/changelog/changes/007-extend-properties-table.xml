@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+            http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!-- New columns on properties table -->
+    <changeSet id="007-extend-properties" author="rentpeeasy">
+
+        <addColumn tableName="properties">
+            <column name="landmark" type="varchar(200)"/>
+            <column name="deposit" type="decimal(12,2)"/>
+            <column name="negotiable" type="boolean" defaultValueBoolean="false"/>
+            <column name="furnishing" type="varchar(20)"/>
+            <column name="parking" type="varchar(10)"/>
+            <column name="available_from" type="date"/>
+            <column name="facing" type="varchar(30)"/>
+            <column name="floor" type="integer"/>
+            <column name="total_floors" type="integer"/>
+            <column name="property_age" type="varchar(50)"/>
+            <column name="balcony" type="integer"/>
+            <column name="pg_details" type="text"/>
+        </addColumn>
+
+    </changeSet>
+
+
+    <!-- Separate table for video URLs -->
+    <changeSet id="007-create-property-videos-table" author="rentpeeasy">
+
+        <createTable tableName="property_videos">
+
+            <column name="property_id" type="uuid">
+                <constraints
+                        nullable="false"
+                        foreignKeyName="fk_property_videos"
+                        references="properties(id)"
+                        deleteCascade="true"/>
+            </column>
+
+            <column name="video_url" type="text">
+                <constraints nullable="false"/>
+            </column>
+
+        </createTable>
+
+    </changeSet>
+
+
+    <!-- Preferred tenants collection table -->
+    <changeSet id="007-create-property-preferred-tenants-table" author="rentpeeasy">
+
+        <createTable tableName="property_preferred_tenants">
+
+            <column name="property_id" type="uuid">
+                <constraints
+                        nullable="false"
+                        foreignKeyName="fk_property_preferred_tenants"
+                        references="properties(id)"
+                        deleteCascade="true"/>
+            </column>
+
+            <column name="tenant_type" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+
+        </createTable>
+
+    </changeSet>
+
+
+    <!-- Indexes -->
+
+    <changeSet id="007-index-locality" author="rentpeeasy">
+
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists
+                        indexName="idx_properties_locality"
+                        tableName="properties"/>
+            </not>
+        </preConditions>
+
+        <createIndex
+                tableName="properties"
+                indexName="idx_properties_locality">
+
+            <column name="locality"/>
+
+        </createIndex>
+
+    </changeSet>
+
+
+    <changeSet id="007-index-price" author="rentpeeasy">
+
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists
+                        indexName="idx_properties_price"
+                        tableName="properties"/>
+            </not>
+        </preConditions>
+
+        <createIndex
+                tableName="properties"
+                indexName="idx_properties_price">
+
+            <column name="price"/>
+
+        </createIndex>
+
+    </changeSet>
+
+
+    <changeSet id="007-index-status" author="rentpeeasy">
+
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists
+                        indexName="idx_properties_status"
+                        tableName="properties"/>
+            </not>
+        </preConditions>
+
+        <createIndex
+                tableName="properties"
+                indexName="idx_properties_status">
+
+            <column name="status"/>
+
+        </createIndex>
+
+    </changeSet>
+
+</databaseChangeLog>

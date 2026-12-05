@@ -2,16 +2,156 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* RentEasy Design System - Green Theme
+All colors MUST be HSL for consistency.
+*/
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    /* Green brand colors */
+    --primary: 142 76% 36%;        /* green-600 */
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 142 70% 45%;  /* green-500 */
+    --primary-lighter: 142 60% 65%;
+    --primary-lightest: 142 60% 95%;
+
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 142 70% 45%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 142 76% 36%;
+
+    /* Backs the Tailwind `bg-gradient-primary` / `bg-gradient-hero`
+       utilities (see tailwind.config.ts `backgroundImage` extension).
+       Without these defined, those utilities resolve to `background-image:
+       var(--undefined)`, which is invalid and computes to `none` — the
+       exact bug that made the register-page background render as plain
+       white and its submit button render with no fill except on :hover
+       (where the button variant's own `hover:bg-primary/90` took over). */
+    --gradient-primary: linear-gradient(135deg, hsl(142, 76%, 36%) 0%, hsl(142, 70%, 45%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(142, 60%, 98%) 0%, hsl(142, 50%, 96%) 100%);
+
+    --radius: 0.75rem;
+
+    --chart-1: 142 76% 36%;
+    --chart-2: 142 70% 45%;
+    --chart-3: 262 83% 58%;
+    --chart-4: 199 89% 48%;
+    --chart-5: 142 60% 50%;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 142 76% 30%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 142 60% 95%;
+    --sidebar-accent-foreground: 142 76% 20%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 142 70% 45%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    /* Green dark theme */
+    --primary: 142 70% 45%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary-light: 142 60% 55%;
+    --primary-lighter: 142 55% 65%;
+    --primary-lightest: 142 30% 15%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 142 76% 36%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 142 70% 45%;
+
+    --chart-1: 142 70% 45%;
+    --chart-2: 142 76% 36%;
+    --chart-3: 262 83% 58%;
+    --chart-4: 199 89% 48%;
+    --chart-5: 142 60% 50%;
+
+    --sidebar-background: 142 20% 10%;
+    --sidebar-foreground: 142 20% 90%;
+    --sidebar-primary: 142 70% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 142 20% 15%;
+    --sidebar-accent-foreground: 142 20% 90%;
+    --sidebar-border: 142 20% 15%;
+    --sidebar-ring: 142 70% 45%;
+  }
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  .bg-gradient-hero {
+    background: linear-gradient(
+            135deg,
+            hsl(142, 60%, 98%) 0%,
+            hsl(142, 50%, 96%) 100%
+    );
+  }
+
+  .bg-gradient-primary {
+    background: linear-gradient(
+            135deg,
+            hsl(142, 76%, 36%) 0%,
+            hsl(142, 70%, 45%) 100%
+    );
+  }
+
+  .shadow-soft {
+    box-shadow: 0 2px 8px -2px hsl(142, 76%, 36%, 0.1);
+  }
+
+  .shadow-large {
+    box-shadow: 0 10px 40px -10px hsl(142, 76%, 36%, 0.15);
+  }
+
+  .shadow-glow {
+    box-shadow: 0 0 20px hsl(142, 76%, 36%, 0.2);
+  }
 }

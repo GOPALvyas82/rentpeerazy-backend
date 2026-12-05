@@ -1,96 +1,31 @@
-# Java
-target/
+# ── Java / Gradle (backend-java) ─────────────────────────────────────────
+backend-java/build/
+backend-java/.gradle/
 *.class
 *.jar
-*.war
-*.ear
-*.iml
+!gradle/wrapper/gradle-wrapper.jar
 .idea/
-.mvn/
-mvnw
-mvnw.cmd
-
-# Spring Boot
+*.iml
 .springBeans
 
-# Node
-node_modules/
-build/
-dist/
-*.log
+# ── Node / Vite (frontend) ───────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 
-# Environment
+# ── Environment files (never commit real secrets/config) ────────────────
 .env
 .env.local
 .env.*.local
 
-# Docker
-*.log
-
-# Database
-*.sql~
-
-# IDE
-.vscode/
+# ── Editor / OS ───────────────────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
 .DS_Store
 *.swp
 *.swo
 *~
-
-# Test
-test_reports/
-*.test.js.snap-e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
